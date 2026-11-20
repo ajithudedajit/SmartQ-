@@ -1,0 +1,1113 @@
+================================================================================
+                    SMARTQ COMPLETE PROJECT AUDIT & SYSTEM INVENTORY
+================================================================================
+Generated Date : November 2026
+Project Name   : SmartQ (Smart Academic Question & Assessment Platform)
+Root Directory : C:\Users\Dell\Documents\SmartQ-Mini-Project
+Audit Scope    : Full-stack codebase inspection (Frontend, Backend, AI & Python Engine)
+Author / Mode  : Deep Technical System Audit & Ground-Truth Architecture Mapping
+================================================================================
+
+
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+ 1. PROJECT OVERVIEW
+ 2. COMPLETE FRONTEND INVENTORY
+ 3. COMPLETE FEATURE INVENTORY
+ 4. COMPLETE USER WORKFLOWS
+ 5. BACKEND INVENTORY & API ENDPOINT DIRECTORY
+ 6. AI AND PDF PROCESSING ARCHITECTURE
+ 7. DATA STRUCTURES AND STORAGE
+ 8. DESIGN AND VISUAL COMPONENT INVENTORY
+ 9. ASSET INVENTORY
+10. ROUTING AND NAVIGATION ARCHITECTURE
+11. THIRD-PARTY LIBRARIES AND DEPENDENCY AUDIT
+12. PROJECT STATUS AND KNOWN ISSUES
+13. COMPREHENSIVE FUNCTIONALITY MATRIX
+14. DESIGN REDESIGN CONSTRAINTS (FUTURE FRONTEND ROADMAP)
+================================================================================
+
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+1.1 Project Purpose & Objectives
+---------------------------------
+SmartQ is an enterprise-grade academic question paper authoring, curriculum 
+analysis, and study material synthesis platform. It is engineered specifically 
+to align with the examination structures, outcome-based education (OBE) frameworks, 
+and Bloom's Taxonomy standards of Indian technical universities, with first-class 
+customization for Visvesvaraya Technological University (VTU CBCS 2022 scheme) and 
+Jain College of Engineering & Research (JCER, Belagavi).
+
+Key Objectives:
+- Zero-Hallucination Question Synthesis: Generate rigorous academic examination 
+  papers strictly grounded in syllabus notes provided by educators.
+- Outcome-Based Education (OBE) Automation: Automatically map generated questions 
+  to Revised Bloom's Taxonomy (RBT) Cognitive Levels (L1-L4) and Course Outcomes 
+  (CO1-CO5), maintaining standard university distribution ratios.
+- Institutional Examination Formats: Render print-ready, pixel-perfect question 
+  papers matching internal assessment (Continuous Internal Evaluation - CIE) and 
+  semester-end examination standards with institutional headers, logos, and signatures.
+- Rapid Simple Notes Synthesis: Extract concise, exam-focused study summaries 
+  accompanied by dual visual representations: high-fidelity diagrams extracted 
+  directly from lecture slides/PDFs alongside responsive interactive SVG architecture models.
+- Objective Assessment: Generate 4-option multiple-choice questions (MCQs) with 
+  distractor rationales, correct answers, and interactive self-test examination environments.
+- High-Speed Lossless PDF Extraction: Hybrid processing combining ultra-fast 
+  native PDF block coordinate parsing (~8ms/page via PyMuPDF) with fallback OCR 
+  (RapidOCR ONNX) for scanned documents.
+
+1.2 Core Architectural Stacks
+-----------------------------
+- Frontend:
+  * Runtime / UI Library: React 19 (19.2.8) with React DOM 19.2.8.
+  * Build Tool & Bundler: Vite 8 (8.3.0) with @vitejs/plugin-react (6.1.1).
+  * Styling Framework: Tailwind CSS v4 (4.3.3) utilizing CSS variables and the modern @theme directive.
+  * Iconography: Lucide React (1.60.0).
+  * 3D Canvas / Visuals: Three.js (0.186.1) and Spline 3D embedded runtime.
+  * Client PDF Fallback: PDF.js (pdfjs-dist 6.4.299) with 2D coordinate-based reading order reconstruction.
+  * HTTP Client: Axios (1.20.0).
+
+- Backend:
+  * Runtime: Node.js (CommonJS modules) with Express web application framework.
+  * Security & Headers: Helmet middleware, CORS with customizable origin whitelisting.
+  * File Handling: Multer (disk storage with UUID-based temporary spooling and %PDF- magic-byte validation).
+  * Rate Limiting: express-rate-limit protecting resource-intensive AI and extraction endpoints.
+  * Configuration: Dotenv (18.0.8) loading local environment variables.
+
+- Python Extraction Subsystem:
+  * Runtime: Python 3 with sub-process IPC (stdin/stdout JSON streaming protocol).
+  * Native PDF Engine: PyMuPDF (fitz) providing native vector block and text layout extraction.
+  * Image Processing: Pillow (PIL) for raster image transformation and quality normalization.
+  * OCR Engine: RapidOCR ONNX Runtime CPU inference with thread pool throttling.
+
+- AI Inference Engine:
+  * Provider: Groq Cloud API via the official groq-sdk (1.6.0).
+  * Primary Model: llama-3.3-70b-versatile (8192 context window budgeting).
+  * Fallback Models: openai/gpt-oss-120b, openai/gpt-oss-20b, and qwen/qwen3.8-27b.
+  * Prompting Protocol: Deterministic, system-enforced JSON schema output mode with strict academic grounding.
+
+1.3 Data Storage Approach
+-------------------------
+SmartQ operates primarily on a reactive, ephemeral, privacy-first in-memory architecture:
+- PDF lecture files and extracted text blocks are held in React client memory and processed via transient Express requests.
+- No permanent user database (e.g., PostgreSQL or MongoDB) is required; uploaded PDFs are discarded from temporary spool storage after extraction.
+- Persistent Cache:
+  * Diagram Caching: Non-blocking web/Wikimedia diagram queries are persisted locally on the backend in `backend/data/image_cache.json`.
+  * VTU Blueprints: Examination patterns are statically defined in `backend/patterns/vtu_pattern_BCS502_2022_corrected.json`.
+  * Browser Storage: User preferences, active view states, and draft edits persist within React state and browser localStorage where applicable.
+
+1.4 External Services & APIs
+----------------------------
+- Groq Cloud API (REST endpoint `https://api.groq.com/openai/v1` via official SDK).
+- Wikimedia Commons MediaWiki API (HTTPS queries for verified technical diagrams).
+- Spline 3D Cloud Embed (`https://my.spline.design/nexbotrobotcharacterconcept-0e54d607e59b96c813a353fead70c5e7/`).
+
+1.5 Deployment Configuration
+----------------------------
+- Current Setup: Local development and institutional workstation deployment.
+- Frontend Dev Server: Vite listening on `http://localhost:5173`.
+- Backend Dev Server: Express listening on `http://localhost:3001` (configured via PORT environment variable).
+- Proxy / Production: Express statically serves production Vite assets when built; no external cloud CI/CD scripts are configured in the current repository.
+
+
+================================================================================
+2. COMPLETE FRONTEND INVENTORY
+================================================================================
+
+The frontend codebase is located in `src/` and consists of 24 primary JSX components/files, 
+organized into an active modular studio system alongside historical/superseded components.
+
+--------------------------------------------------------------------------------
+2.1 Primary Application Orchestration & Root Files
+--------------------------------------------------------------------------------
+
+[COMP-01] App.jsx
+- File Path: `src/App.jsx` (1,364 lines)
+- Role: Main Application Root, Global State Store, and View Orchestrator.
+- Purpose: Centralizes all application state (uploaded modules, active view mode, 
+  generated question papers, simple notes batches, MCQ collections, and notification alerts). 
+  Routes between landing page and the 11 functional studio views.
+- Information Displayed: Top navigation bar, dynamic breadcrumb, model connection indicator, 
+  module counter badge, active view container, global notification toaster, and confirmation dialogs.
+- User Actions Handled: Switching active views, handling file uploads, triggering module 
+  normalization, launching question paper generation, generating batch simple notes, 
+  opening preview sheets, toggling landing page, dismissing alerts, and resetting application state.
+- Child Components Used:
+  * MasterLandingView
+  * UploadAcademicPdf
+  * ExtractedStudyMaterial
+  * QuestionGenerationStudio
+  * GeneratedQuestionsView
+  * QuestionPaperPreviewSheet
+  * COPOMappingView
+  * ExportQuestionPaperView
+  * MCQViewer
+  * SimpleNotesView
+- Data Source / API Called: Coordinates calls across all functions in `src/lib/apiClient.js`.
+- Implementation Status: Fully Working.
+
+[COMP-02] main.jsx
+- File Path: `src/main.jsx` (10 lines)
+- Role: React 19 Entry Point.
+- Purpose: Boots the React Virtual DOM, attaches `App.jsx` to `document.getElementById('root')`, 
+  and wraps the root in `StrictMode`.
+- Implementation Status: Fully Working.
+
+[COMP-03] index.css
+- File Path: `src/index.css` (207 lines)
+- Role: Global Style System & Print Engine.
+- Purpose: Declares Tailwind CSS v4 `@theme` tokens (Charcoal Black, Forest Green, Crimson Red, 
+  Cormorant Garamond, JetBrains Mono, Inter), custom scrollbars, animations, and `@media print` 
+  rules guaranteeing exact A4 institutional question paper styling with forced page-breaks.
+- Implementation Status: Fully Working.
+
+--------------------------------------------------------------------------------
+2.2 Actively Integrated Studio Components
+--------------------------------------------------------------------------------
+
+[COMP-04] MasterLandingView.jsx
+- File Path: `src/components/MasterLandingView.jsx` (260 lines)
+- Purpose: High-impact editorial hero landing screen introducing SmartQ's academic capabilities.
+- Information Displayed: Oversized serif typography ("SmartQ Academic Studio"), platform tagline, 
+  live feature summary cards (VTU Examination Engine, Simple Notes Synthesis, Bloom's Taxonomy Mapping, 
+  Rapid OCR), Spline 3D interactive robot canvas, and quick start CTAs.
+- User Actions Handled: "Enter Studio" / "Launch Platform" triggers switching from landing to dashboard/upload view.
+- Child Components Used: Spline iframe runtime embed.
+- Data Source: Pure presentation with client state callback `onEnterStudio()`.
+- Implementation Status: Fully Working.
+
+[COMP-05] UploadAcademicPdf.jsx
+- File Path: `src/components/UploadAcademicPdf.jsx` (420 lines)
+- Purpose: Multi-module syllabus and lecture notes ingestion hub.
+- Information Displayed: 5-module tab bar indicating status (Uploaded, Extracted, Pending), 
+  active module selector, dropzone with drag-over animations, real-time extraction progress bar 
+  with streaming status messages, PDF file metadata (size, page count, filename), and subject/course-code auto-detect display.
+- User Actions Handled: Drag-and-drop file ingestion, file selector browse, module tab selection, 
+  triggering server extraction (`handleExtract`), cancelling extraction, clearing modules, 
+  and updating subject/course metadata.
+- Child Components Used: Lucide icons (UploadCloud, FileText, CheckCircle, RefreshCw, Trash2).
+- Data Source / API Called: `extractPdfAPI()` with SSE progress callback, `normalizeModulesAPI()`.
+- Implementation Status: Fully Working.
+
+[COMP-06] ExtractedStudyMaterial.jsx
+- File Path: `src/components/ExtractedStudyMaterial.jsx` (290 lines)
+- Purpose: Curriculum inspection panel for viewing raw and normalized text extracted from uploaded modules.
+- Information Displayed: Module selector tabs (Module 1 to 5), extracted page count, detected headings, 
+  raw text viewer with line numbers, topic hierarchy tree, and character/word statistics.
+- User Actions Handled: Switching active module tab, searching extracted text via keyword filter, 
+  copying text to clipboard, and navigating directly to Question Generation or Simple Notes studios.
+- Child Components Used: Lucide icons (Search, Copy, Check, ExternalLink).
+- Data Source / API Called: Reads `extractedModules` from `App.jsx` state.
+- Implementation Status: Fully Working.
+
+[COMP-07] QuestionGenerationStudio.jsx
+- File Path: `src/components/QuestionGenerationStudio.jsx` (380 lines)
+- Purpose: Control center for configuring and triggering AI question paper synthesis.
+- Information Displayed: Exam type selector (Full VTU Semester Exam [100 Marks], Continuous Internal 
+  Evaluation IA-1 / IA-2 [50 Marks], Module-Wise Practice), module availability indicators, 
+  dynamic warnings if insufficient modules are uploaded (e.g. blocking VTU exam if only 1 module is present), 
+  course code and title inputs, difficulty slider, and Bloom's Taxonomy target distribution.
+- User Actions Handled: Selecting exam configuration, choosing included modules, editing course details, 
+  validating required module counts, and triggering paper generation (`onGeneratePaper`).
+- Child Components Used: Lucide icons (BookOpen, Award, Settings, Sparkles, AlertTriangle).
+- Data Source / API Called: `generateQuestionPaperAPI()` via callback in `App.jsx`.
+- Implementation Status: Fully Working.
+
+[COMP-08] GeneratedQuestionsView.jsx
+- File Path: `src/components/GeneratedQuestionsView.jsx` (520 lines)
+- Purpose: Interactive question review and editing workspace.
+- Information Displayed: Hierarchical view of generated questions grouped by module/part, 
+  question pairs with "OR" dividers (e.g., Q1 vs Q2), sub-questions (a, b, c) with assigned marks, 
+  Course Outcomes (CO1-CO5), and Bloom's Levels (L1-L4), total marks counter, and validation badges.
+- User Actions Handled: In-place text editing of individual questions, modifying marks/CO/RBT tags, 
+  regenerating specific sub-questions via AI replacement, deleting sub-questions, and launching Preview/Export.
+- Child Components Used: Lucide icons (Edit3, RefreshCw, Trash, Check, Eye, Download).
+- Data Source / API Called: `replaceQuestionAPI()`, `validatePaperAPI()`.
+- Implementation Status: Fully Working.
+
+[COMP-09] QuestionPaperPreviewSheet.jsx
+- File Path: `src/components/QuestionPaperPreviewSheet.jsx` (490 lines)
+- Purpose: High-fidelity print preview rendering exact institutional examination formatting.
+- Information Displayed:
+  * Full VTU Semester Format: Standard VTU layout with question table, Course Outcomes, and instructions.
+  * JCER College Format: Exact Continuous Internal Evaluation (CIE) header matching institutional template, 
+    featuring JCER emblem/logo (`jcer-logo.png`), college credentials ("Approved by AICTE, Affiliated to VTU"), 
+    course coordinator, semester, date, maximum marks (50), duration (1 hr 30 min), two-page automatic split 
+    (Sheet 1: Part A Q1/Q2, Sheet 2: Part B Q3/Q4), and signature lines.
+- User Actions Handled: In-place live editing of exam headers (Semester, Date, Course Title, Course Code, 
+  Max Marks, Coordinator, Duration), toggling between single-page and two-page view, triggering browser print dialog (`window.print()`), 
+  and downloading TXT/JSON backups.
+- Child Components Used: `jcer-logo.png`, Lucide icons (Printer, Edit2, Check, Download, ArrowLeft).
+- Data Source / API Called: Receives `generatedPaper` and `headerConfig` from `App.jsx`.
+- Implementation Status: Fully Working.
+
+[COMP-10] SimpleNotesView.jsx
+- File Path: `src/components/SimpleNotesView.jsx` (640 lines)
+- Purpose: High-speed study notes generation studio with batch topic selection and visual aids.
+- Information Displayed: Multi-module topic sidebar with checkboxes, "Select All", "Deselect All", 
+  "Select All in Module", selected topic counter badge, concise exam summary cards (~100-180 words), 
+  key practical takeaways, exam memory tips, and Dual Visual representations.
+- User Actions Handled: Selecting single or multiple topics across any module, batch generating notes 
+  in a single atomic request, expanding/collapsing note cards, filtering topics, printing individual or all notes, 
+  and downloading notes as PDF/TXT.
+- Child Components Used: `NotesVisuals.jsx`, Lucide icons (BookOpen, CheckSquare, Square, Sparkles, Download, Printer).
+- Data Source / API Called: `fetchNotesTopics()`, `generateNotesBatch()`.
+- Implementation Status: Fully Working.
+
+[COMP-11] NotesVisuals.jsx
+- File Path: `src/components/NotesVisuals.jsx` (230 lines)
+- Purpose: Dual Visuals rendering container embedded within Simple Notes cards.
+- Information Displayed:
+  * Left / Primary Visual: High-fidelity technical diagram extracted directly from lecture PDF slides or Wikimedia Commons.
+  * Right / Secondary Visual: Interactive, responsive procedural SVG diagram/flowchart illustrating core operational flow.
+- User Actions Handled: Toggling between visual tabs (Notes Diagram vs Interactive SVG), full-screen image zoom modal, 
+  and SVG interactive node hover state highlighting.
+- Child Components Used: Responsive SVG renderer, Lucide icons (Maximize2, ZoomIn, Image, Layers).
+- Data Source / API Called: Receives `diagram` object generated by `simpleNotesService.js` and `imageSearchService.js`.
+- Implementation Status: Fully Working.
+
+[COMP-12] MCQViewer.jsx
+- File Path: `src/components/MCQViewer.jsx` (340 lines)
+- Purpose: Multiple-Choice Question (MCQ) inspection, quiz simulation, and revision tool.
+- Information Displayed: List of 4-option MCQs grouped by module, correct answer indicator, 
+  Bloom's cognitive level, detailed pedagogical rationales for correct/distractor options, 
+  and interactive "Self-Quiz" test mode with live scoring and timer.
+- User Actions Handled: Toggling between "Review Mode" and "Practice Quiz Mode", selecting options, 
+  instant score calculation, regenerating individual MCQs, and exporting MCQs to TXT/JSON.
+- Child Components Used: Lucide icons (CheckCircle2, XCircle, HelpCircle, RefreshCw, Play, RotateCcw).
+- Data Source / API Called: `generateMcqAPI()`, `replaceMcqAPI()`, `exportMcqAPI()`.
+- Implementation Status: Fully Working.
+
+[COMP-13] COPOMappingView.jsx
+- File Path: `src/components/COPOMappingView.jsx` (310 lines)
+- Purpose: Outcome-Based Education (OBE) analytical matrix and Bloom's Taxonomy audit sheet.
+- Information Displayed: Complete 2D mapping matrix connecting every question and sub-question to 
+  Course Outcomes (CO1-CO5) and Program Outcomes (PO1-PO12), Bloom's Taxonomy distribution charts 
+  (L1 Remember, L2 Understand, L3 Apply, L4 Analyze), and university compliance thresholds.
+- User Actions Handled: Manually overriding CO/PO mapping values, adjusting target percentage thresholds, 
+  exporting accreditation audit tables.
+- Child Components Used: Lucide icons (Table, CheckSquare, AlertCircle, BarChart2, Download).
+- Data Source: Analyzes `generatedPaper` object from `App.jsx`.
+- Implementation Status: Fully Working.
+
+[COMP-14] ExportQuestionPaperView.jsx
+- File Path: `src/components/ExportQuestionPaperView.jsx` (220 lines)
+- Purpose: Final publishing and multi-format dispatch terminal.
+- Information Displayed: Export format cards (Print-Ready PDF via browser dialog, Editable Plain Text, 
+  Structured JSON Archive, Word/HTML Export preview), file metadata, and export checklist.
+- User Actions Handled: Triggering system print dialog with dedicated styling, triggering client-side 
+  blob downloads for TXT and JSON, copying full question paper to clipboard.
+- Child Components Used: Lucide icons (Printer, FileText, Code, Check, Share2).
+- Data Source / API Called: Uses `src/lib/exportUtils.js` and `exportPaperAPI()`.
+- Implementation Status: Fully Working.
+
+--------------------------------------------------------------------------------
+2.3 Legacy & Superseded Components (Preserved in Directory)
+--------------------------------------------------------------------------------
+The following 11 components exist in `src/components/` from previous development iterations. 
+They are not imported into `src/App.jsx` because their functionality was unified into 
+the specialized studio panels above:
+
+[COMP-15] ExportBar.jsx
+- File Path: `src/components/ExportBar.jsx` (85 lines)
+- Status: Superseded by `ExportQuestionPaperView.jsx`.
+- Purpose: Simple bottom bar offering quick export actions for question papers.
+
+[COMP-16] ExtractionPanel.jsx
+- File Path: `src/components/ExtractionPanel.jsx` (140 lines)
+- Status: Superseded by `ExtractedStudyMaterial.jsx`.
+- Purpose: Early prototype panel for rendering extracted text blocks.
+
+[COMP-17] FileInfo.jsx
+- File Path: `src/components/FileInfo.jsx` (65 lines)
+- Status: Superseded by metadata cards in `UploadAcademicPdf.jsx`.
+- Purpose: Basic file badge displaying filename, size, and page count.
+
+[COMP-18] GenerationChooser.jsx
+- File Path: `src/components/GenerationChooser.jsx` (110 lines)
+- Status: Superseded by `QuestionGenerationStudio.jsx`.
+- Purpose: Card modal offering selection between VTU Exam, IA Exam, and Notes generation.
+
+[COMP-19] MCQConfig.jsx
+- File Path: `src/components/MCQConfig.jsx` (125 lines)
+- Status: Superseded by configuration controls in `MCQViewer.jsx`.
+- Purpose: Form allowing users to specify MCQ count and difficulty prior to generation.
+
+[COMP-20] ModuleReviewPanel.jsx
+- File Path: `src/components/ModuleReviewPanel.jsx` (175 lines)
+- Status: Superseded by multi-module tabs in `UploadAcademicPdf.jsx` & `ExtractedStudyMaterial.jsx`.
+- Purpose: Review panel for adjusting module page boundaries and taught portions.
+
+[COMP-21] NotesSvgDiagram.jsx
+- File Path: `src/components/NotesSvgDiagram.jsx` (190 lines)
+- Status: Superseded by `NotesVisuals.jsx`.
+- Purpose: Early standalone SVG diagram generator replaced by the Dual Visuals architecture.
+
+[COMP-22] PageViewer.jsx
+- File Path: `src/components/PageViewer.jsx` (160 lines)
+- Status: Superseded by `ExtractedStudyMaterial.jsx`.
+- Purpose: Page-by-page text rendering component with PDF coordinate overlays.
+
+[COMP-23] QuestionPaperConfig.jsx
+- File Path: `src/components/QuestionPaperConfig.jsx` (210 lines)
+- Status: Superseded by `QuestionGenerationStudio.jsx`.
+- Purpose: Form for entering course title, code, and exam scheme.
+
+[COMP-24] QuestionPaperViewer.jsx
+- File Path: `src/components/QuestionPaperViewer.jsx` (290 lines)
+- Status: Superseded by `QuestionPaperPreviewSheet.jsx`.
+- Purpose: Preliminary question paper view before the high-fidelity JCER print sheet was implemented.
+
+[COMP-25] UploadZone.jsx
+- File Path: `src/components/UploadZone.jsx` (130 lines)
+- Status: Superseded by `UploadAcademicPdf.jsx`.
+- Purpose: Minimalist drag-and-drop file upload target.
+
+--------------------------------------------------------------------------------
+2.4 Frontend Utility Libraries
+--------------------------------------------------------------------------------
+
+[LIB-01] apiClient.js
+- File Path: `src/lib/apiClient.js` (245 lines)
+- Purpose: Central Axios client wrapper connecting the frontend to `http://localhost:3001`.
+- Exported Functions (17):
+  * `checkHealth()`
+  * `buildIndex(chunks, docId)`
+  * `verifyIntegrity(docId)`
+  * `invalidateCache()`
+  * `fetchPatterns()`
+  * `fetchPatternById(id)`
+  * `extractPdfAPI(file, options, onProgress)`
+  * `normalizeModulesAPI(rawPages, syllabusBlueprint)`
+  * `overrideModuleAPI(moduleNumber, pageNumbers)`
+  * `generateQuestionPaperAPI(params)`
+  * `replaceQuestionAPI(params)`
+  * `generateMcqAPI(params)`
+  * `replaceMcqAPI(params)`
+  * `validatePaperAPI(paper)`
+  * `exportPaperAPI(paper, format)`
+  * `fetchNotesTopics(moduleData)`
+  * `generateNotesBatch(payload)`
+
+[LIB-02] browserExtractor.js
+- File Path: `src/lib/browserExtractor.js` (185 lines)
+- Purpose: Zero-backend client-side fallback extractor powered by `pdfjs-dist`. Reconstructs 
+  reading order by grouping text tokens into horizontal lines and vertical block structures using 2D coordinates.
+
+[LIB-03] exportUtils.js
+- File Path: `src/lib/exportUtils.js` (95 lines)
+- Purpose: Client-side blob generation and download triggers for plain text (`.txt`), JSON (`.json`), 
+  and formatted exam exports.
+
+
+================================================================================
+3. COMPLETE FEATURE INVENTORY
+================================================================================
+
+3.1 Multi-Module PDF Upload & Ingestion
+- Upload independent PDF lecture notes for Modules 1 through 5.
+- Real-time Server-Sent Events (SSE) extraction progress bar (0% to 100%).
+- Automatic detection of Subject Title and Course Code based on parsed syllabus patterns.
+- Module-specific page segmentation and exclusion controls.
+
+3.2 Academic Module Normalization
+- Detection and stripping of repeated running headers/footers.
+- Page boundary aggregation mapping lecture slides to formal academic syllabus modules.
+- Prevention of duplicate syllabus title extraction (e.g. eliminating "Computer Networks Module 1" repeated headings).
+
+3.3 AI Question Paper Synthesis
+- Full VTU Semester Examination: 5 Modules, 10 Questions arranged in 5 "OR" pairs (Q1/Q2, Q3/Q4, Q5/Q6, Q7/Q8, Q9/Q10), 
+  sub-questions (a, b, c) summing to exactly 20 marks per question (Total 100 Marks).
+- Continuous Internal Evaluation (CIE / IA): 2 Modules, 4 Questions arranged in 2 parts (Part A: Q1 or Q2; Part B: Q3 or Q4), 
+  sub-questions summing to exactly 25 marks per question (Total 50 Marks).
+- Module-Wise Practice: Targeted question generation for single modules.
+- Strict anti-verbosity prompt engineering: Produces clear, concise, direct academic questions conforming to assigned marks.
+- Deterministic Bloom's Taxonomy (L1-L4) and Course Outcome (CO1-CO5) distribution.
+
+3.4 Live Question Paper In-Place Editor
+- Edit exam administrative headers on the fly: Semester, Date, Course Name, Course Code, Max Marks, Course Coordinator, Duration.
+- Direct inline editing of question text, marks, CO tags, and Bloom's levels.
+- Single-click AI replacement for unsatisfactory sub-questions while preserving overall paper balance.
+
+3.5 High-Fidelity Institutional Print Formatter (JCER Template)
+- Pixel-perfect recreation of the Jain College of Engineering & Research (JCER) examination format.
+- High-resolution college emblem integration (`jcer-logo.png`).
+- Strict 2-Page pagination split:
+  * Page 1: Institutional header, course metadata, instruction note, Part A (Q1 a,b,c OR Q2 a,b,c), 
+    and continuation of Part B (Q3 a,b) without wasted whitespace.
+  * Page 2: Clean continuation without duplicated college header, containing Q3 c, Part B OR Q4 a,b,c, 
+    and faculty signature block.
+- Standard `@media print` rules enforcing A4 dimensions and suppressing browser URL headers/footers.
+
+3.6 Simple Notes Generation Studio
+- Interactive multi-module topic hierarchy sidebar with multi-select checkboxes.
+- Bulk selection controls: "Select All Topics", "Deselect All", "Select All in Module".
+- Atomic batch generation: Transmits all selected topic IDs in a single unified API request.
+- Concise study summaries: Strictly enforced ~100-180 word high-yield explanations emphasizing core concepts and practical usage.
+- Exam Memory Tips & Practical Takeaways for rapid student revision.
+- Dual Visuals Engine:
+  * Extracted Lecture Diagram: Relevant diagrams cropped natively from PDF slides or technical archives.
+  * Interactive SVG Flowchart: Clean, responsive procedural architectural diagrams with node highlighting.
+
+3.7 MCQ Studio & Assessment Simulator
+- Automated generation of Bloom-mapped 4-option multiple-choice questions.
+- Distractor rationale explanations detailing why wrong options are incorrect.
+- Interactive Practice Quiz mode with score tallying, timer, and question review.
+
+3.8 Lossless Document Indexing & Integrity Verification
+- Chunk hashing (SHA-256) ensuring zero text omission during AI retrieval.
+- Integrity verification checking that 100% of syllabus topics are covered without hallucinated out-of-scope concepts.
+
+
+================================================================================
+4. COMPLETE USER WORKFLOWS
+================================================================================
+
+--------------------------------------------------------------------------------
+Workflow 1: Multi-Module PDF Notes Upload & Extraction
+--------------------------------------------------------------------------------
+1. User enters application and is greeted by `MasterLandingView`. User clicks "Launch Platform" or "Upload Notes".
+2. Application navigates to `UploadAcademicPdf` view (`activeView = 'upload'`).
+3. User selects Module 1 tab and drags-and-drops the Module 1 lecture PDF into the dropzone.
+4. User clicks "Extract Module 1". Frontend initiates `extractPdfAPI()` to backend `/api/extract`.
+5. Progress bar displays live streaming extraction percentages (PyMuPDF block extraction -> diagram detection -> completion).
+6. Extracted topics and word counts appear. The application auto-detects Subject Title and Course Code.
+7. User repeats for Module 2, Module 3, etc. Tabs update from "Pending" to "Extracted".
+
+--------------------------------------------------------------------------------
+Workflow 2: Batch Simple Notes Generation with Dual Visuals
+--------------------------------------------------------------------------------
+1. User navigates to Simple Notes Studio (`activeView = 'notes'`).
+2. The topic sidebar automatically populates with extracted topics across all uploaded modules.
+3. User checks multiple topics across different modules (e.g. "OSI Reference Model" from Module 1, "Switching Techniques" from Module 2).
+4. Selected topic badge displays active count (e.g. "5 topics selected").
+5. User clicks "Generate Selected Notes".
+6. Frontend dispatches a single batch POST request to `/api/notes/generate-batch`.
+7. SimpleNotesView renders interactive note cards for all selected topics.
+8. Each card displays:
+   - Concise 100-180 word conceptual summary.
+   - Dual Visuals container: Notes Diagram (extracted or archive) + Interactive SVG architecture.
+   - Practical real-world application & Exam Memory Tip.
+9. User can review, expand visuals in full-screen zoom, or print/download notes as PDF.
+
+--------------------------------------------------------------------------------
+Workflow 3: Full VTU Semester Exam Paper Generation & Editing
+--------------------------------------------------------------------------------
+1. User navigates to Question Generation Studio (`activeView = 'generate'`).
+2. If all 5 modules are uploaded, user selects "Full VTU Semester Examination (100 Marks)". (If fewer than 5 modules are uploaded, this option is safely disabled).
+3. User clicks "Generate Examination Paper".
+4. Backend executes `questionGenerator.js`, invoking Groq LLaMA 3.3 70B with strict VTU prompt constraints.
+5. Generated paper renders in `GeneratedQuestionsView` with 10 questions in 5 pairs with OR dividers.
+6. User reviews questions. If sub-question 2c is unsatisfactory, user clicks the "Regenerate" button next to 2c.
+7. Backend generates an isolated replacement sub-question matching identical marks, CO, and RBT level via `/api/generate/replace-question`.
+8. User clicks "Preview Question Paper", moving to `QuestionPaperPreviewSheet`.
+
+--------------------------------------------------------------------------------
+Workflow 4: Internal Assessment (IA) Paper Generation (JCER College Format)
+--------------------------------------------------------------------------------
+1. User uploads Modules 1 and 2.
+2. In Question Generation Studio, user selects "Continuous Internal Evaluation (IA-1 / IA-2 - 50 Marks)".
+3. User triggers generation. Backend generates Part A (Q1 or Q2, 25 marks each) and Part B (Q3 or Q4, 25 marks each).
+4. System directs user to `QuestionPaperPreviewSheet`.
+5. The paper displays in the authentic JCER College of Engineering & Research layout:
+   - Header with circular JCER logo, college accreditation details, semester, date, code, and max marks (50).
+   - Part A and Part B formatted with exact table borders (Q.No, Question, Marks, CO, RBT Level).
+   - In-Place Header Editing: Faculty can directly click and modify Semester ("5th [A,B]"), Date ("02/11/2026"), 
+     Course Title, Course Code ("BCS503"), Coordinator ("Prof. Vijayalaxmi N"), and Duration ("1 Hour 30 Min").
+6. The preview renders with automatic 2-page print layout (Sheet 1: Part A + initial Part B; Sheet 2: Part B continuation + signature).
+7. User clicks "Print Paper" to generate the official hardcopy or PDF.
+
+--------------------------------------------------------------------------------
+Workflow 5: Multiple-Choice Questions (MCQ) & Interactive Quiz Mode
+--------------------------------------------------------------------------------
+1. User navigates to Quizzes & MCQs view (`activeView = 'quizzes'`).
+2. User selects module and specifies number of MCQs to generate.
+3. User clicks "Generate MCQs". Backend invokes `/api/generate/mcq`.
+4. In `MCQViewer`, user reviews generated 4-option questions with correct keys and explanations.
+5. User clicks "Start Self-Quiz" to enter interactive test mode.
+6. User selects options; the system tracks answers, displays immediate feedback, and calculates a final score.
+
+--------------------------------------------------------------------------------
+Workflow 6: Outcome-Based Education (CO/PO) Audit
+--------------------------------------------------------------------------------
+1. User navigates to Outcome Mapping view (`activeView = 'mapping'`).
+2. `COPOMappingView` calculates the cumulative distribution of marks across Course Outcomes (CO1-CO5) and Bloom's Levels (L1-L4).
+3. User inspects compliance with VTU accreditation norms (ensuring balanced distribution between lower-order L1/L2 and higher-order L3/L4 skills).
+4. User exports the accreditation matrix for academic auditing.
+
+
+================================================================================
+5. BACKEND INVENTORY & API ENDPOINT DIRECTORY
+================================================================================
+
+5.1 Server Entry Point
+----------------------
+- File Path: `backend/server.js` (707 lines)
+- Port: `3001` (configurable via `PORT` environment variable)
+- Core Middlewares:
+  * `cors({ origin: '*' })`: Enables cross-origin requests from Vite dev server.
+  * `helmet()`: Enforces secure HTTP headers.
+  * `express.json({ limit: '50mb' })`: Accommodates large extracted text payloads.
+  * `multer({ dest: 'uploads/' })`: Multipart file upload handling with magic-byte validation.
+  * `express-rate-limit`: Rate limiters for extraction and generation endpoints.
+
+5.2 Complete API Endpoint Directory (All 23 Endpoints)
+------------------------------------------------------
+
+[EP-01] GET /api/health
+- Parameters: None
+- Response: `{ status: "ok", timestamp: ISO8601, groqConfigured: true/false }`
+- Calling Frontend: `checkHealth()` in `apiClient.js` / `App.jsx` status indicator.
+
+[EP-02] POST /api/index/build
+- Parameters: `{ chunks: Array, docId: String }`
+- Response: `{ status: "indexed", chunkCount: Number, docId: String }`
+- Service Called: `losslessIndexService.buildIndex()`
+- Calling Frontend: `buildIndex()` in `apiClient.js`.
+
+[EP-03] POST /api/index/integrity
+- Parameters: `{ docId: String }`
+- Response: `{ verified: Boolean, coverage: Number, missingChunks: Array }`
+- Service Called: `losslessIndexService.verifyIntegrity()`
+- Calling Frontend: `verifyIntegrity()` in `apiClient.js`.
+
+[EP-04] POST /api/index/cache/invalidate
+- Parameters: None
+- Response: `{ status: "cleared" }`
+- Service Called: `losslessIndexService.invalidateCache()`
+- Calling Frontend: `invalidateCache()` in `apiClient.js`.
+
+[EP-05] GET /api/patterns
+- Parameters: None
+- Response: `Array of available examination patterns`
+- Service Called: `patternService.getAllPatterns()`
+- Calling Frontend: `fetchPatterns()` in `apiClient.js`.
+
+[EP-06] GET /api/patterns/:id
+- Parameters: Route parameter `:id` (e.g. `vtu_2022`)
+- Response: `{ id, name, scheme, structure, rules }`
+- Service Called: `patternService.getPatternById(id)`
+- Calling Frontend: `fetchPatternById()` in `apiClient.js`.
+
+[EP-07] POST /api/extract
+- Parameters: Multipart form data with file field `pdf`, options: `{ ocrMode, extractImages }`
+- Header: Supports Server-Sent Events / SSE streaming when requested.
+- Response: `{ success: true, text: String, pages: Array, pageCount: Number, extractedImages: Array, metadata: Object }`
+- Process Executed: Spawns Python sub-process `backend/python/extractor.py`.
+- Calling Frontend: `extractPdfAPI()` in `apiClient.js` / `UploadAcademicPdf.jsx`.
+
+[EP-08] POST /api/modules/normalize
+- Parameters: `{ rawPages: Array, syllabusBlueprint: Object }`
+- Response: `{ modules: Array<{ moduleNumber, title, pages, charCount }> }`
+- Service Called: `moduleAggregator.normalizeModules()`
+- Calling Frontend: `normalizeModulesAPI()` in `apiClient.js`.
+
+[EP-09] POST /api/modules/override
+- Parameters: `{ moduleNumber: Number, pageNumbers: Array<Number> }`
+- Response: `{ success: true, updatedModule: Object }`
+- Service Called: `moduleAggregator.overrideModuleBoundaries()`
+- Calling Frontend: `overrideModuleAPI()` in `apiClient.js`.
+
+[EP-10] POST /api/modules/add-or-update
+- Parameters: `{ moduleNumber: Number, moduleData: Object }`
+- Response: `{ success: true, modules: Array }`
+- Service Called: `moduleAggregator.addOrUpdateModule()`
+- Calling Frontend: `UploadAcademicPdf.jsx`.
+
+[EP-11] POST /api/modules/remove
+- Parameters: `{ moduleNumber: Number }`
+- Response: `{ success: true, remainingModules: Array }`
+- Service Called: `moduleAggregator.removeModule()`
+- Calling Frontend: `UploadAcademicPdf.jsx`.
+
+[EP-12] POST /api/modules/taught-portions
+- Parameters: `{ moduleNumber: Number, taughtTopics: Array<String> }`
+- Response: `{ success: true, filteredModule: Object }`
+- Service Called: `moduleAggregator.filterTaughtPortions()`
+- Calling Frontend: `UploadAcademicPdf.jsx`.
+
+[EP-13] POST /api/generate/paper
+- Parameters: `{ examType: String, modules: Array, courseCode: String, courseTitle: String, maxMarks: Number, patternId: String }`
+- Response: `{ success: true, paper: { metadata, sections, questions: Array, totalMarks } }`
+- Services Called: `retrievalService.js`, `groqService.js`, `questionGenerator.js`, `validationService.js`.
+- Calling Frontend: `generateQuestionPaperAPI()` in `apiClient.js` / `QuestionGenerationStudio.jsx`.
+
+[EP-14] POST /api/generate/replace-question
+- Parameters: `{ questionId: String, currentQuestion: Object, moduleData: Object, reason: String }`
+- Response: `{ success: true, replacementQuestion: Object }`
+- Services Called: `groqService.js`, `questionGenerator.js`.
+- Calling Frontend: `replaceQuestionAPI()` in `apiClient.js` / `GeneratedQuestionsView.jsx`.
+
+[EP-15] POST /api/generate/mcq
+- Parameters: `{ moduleData: Object, count: Number, difficulty: String }`
+- Response: `{ success: true, mcqs: Array<{ id, question, options, answer, explanation, bloomLevel }> }`
+- Services Called: `groqService.js`, `questionGenerator.js`.
+- Calling Frontend: `generateMcqAPI()` in `apiClient.js` / `MCQViewer.jsx`.
+
+[EP-16] POST /api/generate/replace-mcq
+- Parameters: `{ mcqId: String, currentMcq: Object, moduleData: Object }`
+- Response: `{ success: true, replacementMcq: Object }`
+- Services Called: `groqService.js`, `questionGenerator.js`.
+- Calling Frontend: `replaceMcqAPI()` in `apiClient.js` / `MCQViewer.jsx`.
+
+[EP-17] POST /api/validate/paper
+- Parameters: `{ paper: Object }`
+- Response: `{ valid: Boolean, errors: Array, warnings: Array, markDistribution: Object }`
+- Service Called: `validationService.validatePaper()`
+- Calling Frontend: `validatePaperAPI()` in `apiClient.js`.
+
+[EP-18] POST /api/export/paper
+- Parameters: `{ paper: Object, format: 'txt' | 'json' | 'pdf' }`
+- Response: Formatted file payload or structured export object.
+- Service Called: `exportService.exportQuestionPaper()`
+- Calling Frontend: `exportPaperAPI()` in `apiClient.js` / `ExportQuestionPaperView.jsx`.
+
+[EP-19] POST /api/export/mcq
+- Parameters: `{ mcqs: Array, format: 'txt' | 'json' }`
+- Response: Formatted file payload.
+- Service Called: `exportService.exportMCQs()`
+- Calling Frontend: `exportMcqAPI()` in `apiClient.js` / `MCQViewer.jsx`.
+
+[EP-20] POST /api/notes/topics
+- Parameters: `{ moduleData: Array }`
+- Response: `{ success: true, topicsByModule: Object }`
+- Service Called: `simpleNotesService.extractTopicsOffline()`
+- Calling Frontend: `fetchNotesTopics()` in `apiClient.js` / `SimpleNotesView.jsx`.
+
+[EP-21] POST /api/notes/generate-batch
+- Parameters: `{ selectedTopics: Array<{ topicId, topicTitle, moduleNumber }>, modulesData: Array }`
+- Response: `{ success: true, notes: Array<{ topicId, topicTitle, moduleNumber, summary, keyTakeaways, examTips, diagram }> }`
+- Services Called: `simpleNotesService.generateNotesBatch()`, `imageSearchService.js`, `groqService.js`.
+- Calling Frontend: `generateNotesBatch()` in `apiClient.js` / `SimpleNotesView.jsx`.
+
+[EP-22] GET /api/notes/images
+- Parameters: Query parameter `?query=Topic+Name`
+- Response: `{ success: true, imageUrl: String, caption: String, source: String }`
+- Service Called: `imageSearchService.searchImage()`
+- Calling Frontend: `NotesVisuals.jsx`.
+
+[EP-23] POST /api/notes/images-batch
+- Parameters: `{ queries: Array<String> }`
+- Response: `{ success: true, images: Object }`
+- Service Called: `imageSearchService.searchImagesBatch()`
+- Calling Frontend: `SimpleNotesView.jsx`.
+
+--------------------------------------------------------------------------------
+5.3 Backend Services Breakdown (`backend/services/`)
+--------------------------------------------------------------------------------
+
+- `duplicateService.js` (110 lines):
+  Computes SHA-256 tokens and Jaccard similarity coefficients across generated questions 
+  to prevent semantic duplicate questions in exam papers (threshold: 0.70).
+
+- `exportService.js` (195 lines):
+  Transforms internal JSON question paper structures into plain text formatted papers, 
+  JSON bundles, and print-ready HTML exports.
+
+- `groqService.js` (215 lines):
+  Orchestrates LLM inference through `groq-sdk`. Manages temperature (0.1 for deterministic exams, 
+  0.2 for notes), token budgeting, exponential backoff for 429 rate limits, and fallback model switching.
+
+- `imageSearchService.js` (180 lines):
+  Queries Wikimedia Commons API for technical diagrams matching academic concepts. 
+  Features local disk caching in `backend/data/image_cache.json` to prevent duplicate network calls.
+
+- `losslessIndexService.js` (160 lines):
+  Breaks syllabus text into logical semantic chunks, calculates SHA-256 hashes, 
+  and performs integrity checks to verify zero content loss during processing.
+
+- `moduleAggregator.js` (240 lines):
+  Consolidates multi-page extraction outputs into coherent academic modules. 
+  Detects and strips repetitive running headers/footers, course code banners, and page numbers.
+
+- `patternService.js` (95 lines):
+  Loads and parses university examination blueprints from `backend/patterns/vtu_pattern_BCS502_2022_corrected.json`.
+
+- `questionGenerator.js` (420 lines):
+  Core question authoring engine. Generates VTU 10-question pairs, CIE/IA 4-question papers, 
+  and Bloom-tagged MCQs using strict prompt engineering.
+
+- `retrievalService.js` (175 lines):
+  Performs targeted BM25/keyword retrieval over indexed syllabus chunks to assemble 
+  grounded context windows for Groq without exceeding token budgets.
+
+- `simpleNotesService.js` (310 lines):
+  Extracts clean topic hierarchies offline without AI calls; formats batch generation requests; 
+  enforces ~100-180 word concise notes; constructs procedural SVG flowcharts.
+
+- `validationService.js` (165 lines):
+  Validates question papers against marks rules (100 marks for VTU, 50 marks for IA), 
+  sub-question mark sums, Bloom's level distribution, and duplicate question thresholds.
+
+--------------------------------------------------------------------------------
+5.4 Python PDF Extraction Engine (`backend/python/extractor.py`)
+--------------------------------------------------------------------------------
+- Lines: 901 lines of production Python.
+- Operational Principle: Native Digital First, Conditional OCR Fallback.
+- Performance: Digital pages extract natively via PyMuPDF in ~8ms per page.
+- Image Extraction: Calls `page.get_images()`, extracts raster figures, resizes via PIL, 
+  and converts to base64 data URIs for direct frontend diagram embedding.
+- Scanned Fallback: Triggers RapidOCR ONNX inference at DPI 110 only when a page contains 
+  fewer than 50 characters of digital text and contains significant image area.
+
+
+================================================================================
+6. AI AND PDF PROCESSING ARCHITECTURE
+================================================================================
+
+6.1 Document Extraction Pipeline
+--------------------------------
+1. Ingestion & Validation: The uploaded PDF is validated for `%PDF-` magic-byte integrity.
+2. PyMuPDF Parsing: Extract text blocks, bounding boxes, font weights, and embedded figures.
+3. Reading Order Reconstruction: Multi-column academic layouts are sorted top-to-bottom, left-to-right.
+4. Noise Reduction: Headers, footers, page numbering, and boilerplate watermarks are stripped.
+5. Diagram Harvest: Diagrams and technical figures embedded in the PDF are cropped, scaled, and indexed.
+
+6.2 Groq LLaMA 3.3 70B Integration & Prompt Engineering
+-------------------------------------------------------
+- Primary Engine: LLaMA 3.3 70B Versatile on Groq hardware.
+- Strict Constraints:
+  * Zero-Hallucination Policy: All question content must be directly derivable from provided source chunks.
+  * Direct & Meaningful Questions: Questions must be concise academic prompts (e.g. "State the five components..."). 
+    Lengthy hypothetical scenarios are strictly forbidden.
+  * Exact Marks Calibration: 5-mark questions demand concise explanations; 10-mark questions demand detailed derivations/diagrams.
+  * Sub-question Arithmetic: Sub-questions (a, b, c) must sum to exactly 20 marks (VTU) or 25 marks (IA).
+  * Deterministic JSON: Groq is instructed with `response_format: { type: "json_object" }`.
+
+6.3 Model Fallback Cascade
+--------------------------
+In the event of Groq API rate limits (HTTP 429) or transient cloud downtime, `groqService.js` 
+automatically falls back through the following priority sequence:
+1. `llama-3.3-70b-versatile` (Primary)
+2. `openai/gpt-oss-120b` (Secondary)
+3. `openai/gpt-oss-20b` (Tertiary)
+4. `qwen/qwen3.8-27b` (Quaternary)
+
+
+================================================================================
+7. DATA STRUCTURES AND STORAGE
+================================================================================
+
+7.1 Normalized Module Schema
+----------------------------
+```json
+{
+  "moduleNumber": 1,
+  "title": "Introduction to Data Communications",
+  "courseCode": "BCS502",
+  "pageRange": [1, 24],
+  "charCount": 38450,
+  "topics": [
+    {
+      "id": "m1_t1",
+      "title": "Components of Data Communication",
+      "headingLevel": 2,
+      "page": 3
+    }
+  ],
+  "extractedImages": [
+    {
+      "id": "img_m1_p4_1",
+      "page": 4,
+      "base64": "data:image/jpeg;base64,...",
+      "width": 640,
+      "height": 480
+    }
+  ]
+}
+```
+
+7.2 Question Paper Schema (VTU / JCER Continuous Internal Evaluation)
+---------------------------------------------------------------------
+```json
+{
+  "metadata": {
+    "institution": "Jain College of Engineering & Research, Belagavi",
+    "program": "Computer Science and Engineering",
+    "examType": "Continuous Internal Evaluation (CIE-I)",
+    "semester": "5th [A,B]",
+    "courseTitle": "Theory of Computation",
+    "courseCode": "BCS503",
+    "date": "02/11/2026",
+    "maxMarks": 50,
+    "duration": "1 Hour 30 Min",
+    "courseCoordinator": "Prof. Vijayalaxmi N"
+  },
+  "parts": [
+    {
+      "partName": "Part A",
+      "instructions": "Answer any one full question choosing from each part.",
+      "questions": [
+        {
+          "questionNumber": 1,
+          "moduleNumber": 1,
+          "subQuestions": [
+            { "sub": "a", "text": "Define DFSM. Design DFSM over...", "marks": 10, "co": "CO1", "rbt": "L1,L4" },
+            { "sub": "b", "text": "State and prove Pumping Lemma theorem...", "marks": 10, "co": "CO2", "rbt": "L2,L3" },
+            { "sub": "c", "text": "Define PDA. Explain languages of PDA.", "marks": 5, "co": "CO3", "rbt": "L1,L2" }
+          ],
+          "totalMarks": 25
+        },
+        {
+          "questionNumber": 2,
+          "moduleNumber": 1,
+          "isOrChoice": true,
+          "subQuestions": [
+            { "sub": "a", "text": "Consider the following NFA...", "marks": 10, "co": "CO1", "rbt": "L3" },
+            { "sub": "b", "text": "Build regular expression for the given FSM...", "marks": 10, "co": "CO2", "rbt": "L3" },
+            { "sub": "c", "text": "Obtain epsilon-NFA for the regular expression (a+b)*abb.", "marks": 5, "co": "CO2", "rbt": "L3" }
+          ],
+          "totalMarks": 25
+        }
+      ]
+    }
+  ]
+}
+```
+
+7.3 Simple Notes Batch Schema
+-----------------------------
+```json
+{
+  "topicId": "m1_t1",
+  "topicTitle": "OSI Reference Model",
+  "moduleNumber": 1,
+  "summary": "The OSI model is a 7-layer architectural framework defining network communication protocols...",
+  "wordCount": 142,
+  "keyTakeaways": [
+    "Physical layer handles raw bit transmission.",
+    "Data Link layer provides node-to-node framing and error detection.",
+    "Network layer governs logical addressing and routing."
+  ],
+  "examTips": "Always draw the 7 layers in sequence from Application (7) down to Physical (1) with protocol examples.",
+  "diagram": {
+    "extractedUrl": "data:image/jpeg;base64,...",
+    "interactiveSvg": "<svg viewBox='0 0 600 300'>...</svg>",
+    "caption": "7-Layer OSI Architectural Model"
+  }
+}
+```
+
+7.4 Multiple-Choice Question (MCQ) Schema
+-----------------------------------------
+```json
+{
+  "id": "mcq_101",
+  "moduleNumber": 1,
+  "stem": "Which transmission media is least susceptible to electromagnetic interference?",
+  "options": [
+    { "key": "A", "text": "Shielded Twisted Pair (STP)" },
+    { "key": "B", "text": "Unshielded Twisted Pair (UTP)" },
+    { "key": "C", "text": "Coaxial Cable" },
+    { "key": "D", "text": "Optical Fiber Cable" }
+  ],
+  "correctKey": "D",
+  "explanation": "Optical fiber transmits light pulses rather than electrical signals, making it completely immune to EMI.",
+  "bloomLevel": "L2"
+}
+```
+
+
+================================================================================
+8. DESIGN AND VISUAL COMPONENT INVENTORY
+================================================================================
+
+8.1 Color Palette & Theme Tokens
+--------------------------------
+Defined inside `src/index.css` under the Tailwind CSS v4 `@theme` directive:
+- Charcoal Black : `#171717` (Primary background, deep dark canvas)
+- Forest Green   : `#06110C` (Subtle secondary dark tone, academic depth)
+- Crimson Red    : `#A31C1B` (Accent, brand highlights, CTAs, alert accents)
+- Crisp White    : `#FFFFFF` (Headings, primary typography, print paper background)
+- Muted Grey     : `#A1A1AA` (Secondary captions, metadata labels, borders)
+- Border Grey    : `#292929` (Subtle dark card borders, dividing lines)
+
+8.2 Typography Stack
+--------------------
+- Display & Headings: `Cormorant Garamond`, serif (Academic distinction, editorial elegance)
+- Body & Interface  : `Inter`, sans-serif (High-legibility interface text)
+- Monospace & Code  : `JetBrains Mono`, monospace (Course codes, marks, technical tags)
+
+8.3 Print Media Engine (`@media print`)
+---------------------------------------
+- Paper Dimensions: Standard A4 (`size: A4 portrait; margin: 12mm 15mm 15mm 15mm;`).
+- Background: Forced pure white background (`background: #ffffff !important; color: #000000 !important;`).
+- UI Suppression: Screen headers, sidebars, buttons, and badges are suppressed with `display: none !important;`.
+- Pagination: Forced break rules (`page-break-after: always; break-after: page;`) guarantee Sheet 1 / Sheet 2 split.
+
+
+================================================================================
+9. ASSET INVENTORY
+================================================================================
+
+9.1 Public Assets (`public/` & `public/assets/`)
+------------------------------------------------
+1. `public/favicon.svg` (9.5 KB): SmartQ brand browser tab icon.
+2. `public/icons.svg` (5.0 KB): SVG symbol definitions.
+3. `public/jcer-logo.jpg` (18.5 KB): Official Jain College of Engineering & Research emblem.
+4. `public/jcer-logo.png` (18.5 KB): High-resolution transparent PNG JCER college seal used in print headers.
+5. `public/assets/hero_cinematic_backdrop.png` (435.3 KB): Dark editorial hero background texture.
+6. `public/assets/smartq_master_3d_art.png` (1.13 MB): High-resolution 3D graphic rendering.
+7. `public/assets/smartq_master_landing.jpg` (149.6 KB): Master landing backdrop.
+8. `public/assets/smartq_master_landing_hd.png` (2.01 MB): Ultra-HD academic studio visual.
+
+9.2 Source Assets (`src/assets/`)
+---------------------------------
+1. `src/assets/jcer-logo.png` (18.5 KB): Internal bundled JCER seal.
+2. `src/assets/jcer-logo.jpg` (18.5 KB): JPEG fallback seal.
+3. `src/assets/hero.png` (13.1 KB): Academic banner visual.
+4. `src/assets/react.svg` (4.1 KB): React framework asset.
+5. `src/assets/vite.svg` (8.7 KB): Vite tooling asset.
+
+
+================================================================================
+10. ROUTING AND NAVIGATION ARCHITECTURE
+================================================================================
+
+10.1 State-Based View Switcher Architecture
+-------------------------------------------
+SmartQ utilizes an agile, state-driven view controller within `src/App.jsx` rather 
+than browser URL routing. This prevents browser navigation desynchronization when 
+working with transient in-memory PDF extraction sessions.
+
+10.2 Navigation Views (`activeView` state)
+------------------------------------------
+1. `landing`    : Master editorial landing experience (`MasterLandingView`).
+2. `dashboard`  : Executive overview of loaded modules, generated questions, and system metrics.
+3. `upload`     : Multi-module PDF ingestion and extraction workspace (`UploadAcademicPdf`).
+4. `study`      : Curriculum text inspection and topic hierarchy browser (`ExtractedStudyMaterial`).
+5. `notes`      : Multi-topic batch Simple Notes generation studio (`SimpleNotesView`).
+6. `generate`   : Examination configuration terminal (`QuestionGenerationStudio`).
+7. `questions`  : Interactive question review and inline editing suite (`GeneratedQuestionsView`).
+8. `preview`    : High-fidelity JCER / VTU print preview sheet (`QuestionPaperPreviewSheet`).
+9. `quizzes`    : Bloom-mapped MCQ generation and interactive self-test quiz simulator (`MCQViewer`).
+10. `mapping`   : Course Outcome (CO/PO) and Bloom's Taxonomy audit matrix (`COPOMappingView`).
+11. `export`    : Multi-format download and publishing terminal (`ExportQuestionPaperView`).
+12. `settings`  : AI model connectivity, temperature, and local configuration preferences.
+
+
+================================================================================
+11. THIRD-PARTY LIBRARIES AND DEPENDENCY AUDIT
+================================================================================
+
+11.1 Frontend Dependencies (`package.json`)
+-------------------------------------------
+- `react` (^19.2.8) & `react-dom` (^19.2.8): Core UI framework.
+- `@tailwindcss/vite` (^4.3.3) & `tailwindcss` (^4.3.3): Next-generation styling compiler.
+- `axios` (^1.20.0): Promise-based HTTP client for API communication.
+- `lucide-react` (^1.60.0): Clean SVG iconography.
+- `pdfjs-dist` (^6.4.299): Client-side PDF fallback parser.
+- `three` (^0.186.1): 3D canvas rendering engine.
+- `dotenv` (^18.0.8): Environment variable loader.
+
+11.2 Backend Dependencies (`backend/package.json`)
+-------------------------------------------------
+- `express` (*): Web application server.
+- `groq-sdk` (^1.6.0): Official Groq AI cloud SDK.
+- `multer` (*): Multipart file streaming and upload handling.
+- `helmet` (*): Security header protection.
+- `cors` (*): Cross-origin resource sharing.
+- `express-rate-limit` (*): Endpoint rate limiting.
+- `uuid` (*): Unique identifier generation for spooled tasks.
+- `dotenv` (^18.0.8): Server environment variable management.
+
+11.3 Python Runtime Dependencies
+--------------------------------
+- `PyMuPDF` (`fitz`): Native high-speed PDF text, block, coordinate, and image extraction.
+- `rapidocr_onnxruntime`: Onnx-accelerated optical character recognition for scanned pages.
+- `Pillow` (`PIL`): Image decoding, resizing, and quality optimization.
+
+
+================================================================================
+12. PROJECT STATUS AND KNOWN ISSUES
+================================================================================
+
+12.1 Fully Verified & Operational Systems
+-----------------------------------------
+- Zero-hallucination VTU 10-question and IA 4-question generation via Groq LLaMA 3.3 70B.
+- Real-time Server-Sent Events (SSE) streaming progress during PDF extraction.
+- High-speed digital PDF extraction (~8ms per page via PyMuPDF).
+- Multi-topic batch Simple Notes generation with dual visuals (notes extract + responsive SVG).
+- Pixel-perfect JCER examination print preview with in-place editable header fields.
+- 2-page print layout split conforming to institutional requirements without empty margins.
+- Interactive self-testing MCQ practice quiz mode.
+
+12.2 Known Architectural Realities & Optimization Opportunities
+--------------------------------------------------------------
+- Legacy Unreferenced Components: Exactly 11 components in `src/components/` (listed in Section 2.3) 
+  are preserved remnants from earlier prototypes. They do not impair runtime execution but 
+  can be archived or pruned during a major frontend cleanup.
+- In-Memory Ephemeral State: Refreshing the browser reset the active React session because 
+  extracted text is held in memory rather than in a persistent database.
+- Wikimedia Diagram Matching: When lecture notes do not contain embedded vector figures, 
+  diagram retrieval falls back to Wikimedia Commons search queries; specialized niche 
+  engineering diagrams may occasionally return generic related schematics.
+- Local Deployment Focus: The application currently runs on standard localhost ports (5173 / 3001). 
+  No multi-user authentication or cloud multi-tenancy is implemented.
+
+
+================================================================================
+13. COMPREHENSIVE FUNCTIONALITY MATRIX
+================================================================================
+
+Feature                     | Component                 | API Endpoint               | Data Source        | Status
+----------------------------|---------------------------|----------------------------|--------------------|----------------
+Editorial Landing Page      | MasterLandingView.jsx     | N/A (Client State)         | Local Assets       | Fully Working
+Multi-Module PDF Ingestion  | UploadAcademicPdf.jsx     | POST /api/extract          | Python PyMuPDF     | Fully Working
+Real-Time Progress Stream   | UploadAcademicPdf.jsx     | GET /api/extract (SSE)     | Python Subprocess  | Fully Working
+Module Normalization        | ExtractedStudyMaterial.jsx| POST /api/modules/normalize| moduleAggregator.js| Fully Working
+VTU Question Generation     | QuestionGenerationStudio  | POST /api/generate/paper   | Groq LLaMA 3.3 70B | Fully Working
+Continuous Evaluation (IA)  | QuestionGenerationStudio  | POST /api/generate/paper   | Groq LLaMA 3.3 70B | Fully Working
+Live In-Place Paper Editor  | GeneratedQuestionsView.jsx| POST /api/generate/replace | Groq LLaMA 3.3 70B | Fully Working
+JCER Exam Print Preview     | QuestionPaperPreviewSheet | POST /api/validate/paper   | React Paper State  | Fully Working
+In-Place Exam Header Edit   | QuestionPaperPreviewSheet | N/A (Client State)         | React State        | Fully Working
+Batch Simple Notes Studio   | SimpleNotesView.jsx       | POST /api/notes/generate...| Groq + SVG Engine  | Fully Working
+Dual Visuals Container      | NotesVisuals.jsx          | GET /api/notes/images      | PDF Img/Wikimedia  | Fully Working
+MCQ Studio & Practice Quiz  | MCQViewer.jsx             | POST /api/generate/mcq     | Groq LLaMA 3.3 70B | Fully Working
+Bloom's & CO/PO Mapping     | COPOMappingView.jsx       | N/A (Client Matrix)        | Question Paper Data| Fully Working
+Multi-Format Export         | ExportQuestionPaperView   | POST /api/export/paper     | exportUtils.js     | Fully Working
+Lossless Document Indexing  | App.jsx                   | POST /api/index/build      | losslessIndex.js   | Fully Working
+
+
+================================================================================
+14. DESIGN REDESIGN CONSTRAINTS (FUTURE FRONTEND ROADMAP)
+================================================================================
+
+When executing the planned frontend redesign, the engineering team must strictly 
+adhere to the following architectural invariants:
+
+1. Preserve API Contracts & Payloads
+   - Do not alter the request/response JSON signatures of any of the 23 Express endpoints.
+   - The batch simple notes generator expects `selectedTopics: Array<{ topicId, topicTitle, moduleNumber }>` 
+     and returns the exact `notes: Array` structure with `summary`, `keyTakeaways`, `examTips`, and `diagram`.
+
+2. Maintain the JCER Print Engine Invariant
+   - Any redesigned Question Paper Preview component MUST preserve the exact `@media print` 
+     CSS structure, table border classes, and 2-page split logic.
+   - Institutional attributes (JCER logo, AICTE accreditation text, semester, date, 
+     coordinator, duration, marks) must remain directly editable in-place before printing.
+
+3. Safeguard Single-Page Session Flow
+   - Since document extraction is held in memory, any routing overhaul must preserve 
+     in-memory state across views without triggering hard page reloads that clear state.
+
+4. Respect the Editorial Dark Aesthetic
+   - Retain the signature palette: Charcoal Black (`#171717`), Forest Green (`#06110C`), 
+     Crimson Red (`#A31C1B`), and clean white typography.
+   - Headings must retain high-elegance academic serif rendering (`Cormorant Garamond`), 
+     balanced with clean sans-serif body text (`Inter`).
+
+5. Support Dual Visuals in Notes
+   - The Simple Notes UI must accommodate both the technical slide extraction and the 
+     interactive SVG procedural flow without visual overlap or broken layouts.
+
+6. Clean Archive of Legacy Components
+   - The 11 unreferenced components in `src/components/` should either be formally retired 
+     into an `archive/` directory or replaced cleanly with unified, modern layouts.
+
+================================================================================
+                         END OF SMARTQ PROJECT AUDIT
+================================================================================

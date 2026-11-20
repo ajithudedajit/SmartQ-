@@ -1,0 +1,111 @@
+{
+  "data communication|computer networks": {
+    "title": "Data Communication",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Async_serial_communication_April_04_2008.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Async_serial_communication_April_04_2008.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 700,
+    "height": 463,
+    "artist": "farad",
+    "license": "Public domain",
+    "description": "this is the work of a-sync serial communication",
+    "caption": "Educational diagram for Data Communication (Public domain)"
+  },
+  "data communications|computer networks": {
+    "title": "DATA COMMUNICATIONS",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Diagram_of_communications%2C_data_processing_and_dissemination_associated_with_Geostationary_Satellite_System_%282268-503%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/Diagram_of_communications%2C_data_processing_and_dissemination_associated_with_Geostationary_Satellite_System_%282268-503%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 3210,
+    "height": 2375,
+    "artist": "NOAA",
+    "license": "Public domain",
+    "description": "Diagram of communications, data processing and dissemination associated withGeostationary Satellite System.",
+    "caption": "Educational diagram for DATA COMMUNICATIONS (Public domain)"
+  },
+  "tcp/ip protocol suite|computer networks": {
+    "title": "TCP/IP PROTOCOL SUITE",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/89/IP_stack_connections.drawio.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/8/89/IP_stack_connections.drawio.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 1960,
+    "height": 2320,
+    "artist": "Kbrose",
+    "license": "CC BY-SA 3.0",
+    "description": "Operation of the Transmission Control/Internet Protocol (TCP/IP) Suite between two hosts connected via two routers (top) and the corresponding layers of the TCP/IP suite in use at each hop (bottom).",
+    "caption": "Educational diagram for TCP/IP PROTOCOL SUITE (CC BY-SA 3.0)"
+  },
+  "physical structures|computer networks": {
+    "title": "Physical Structures",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Diagram_of_tooth_structure.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Diagram_of_tooth_structure.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 2350,
+    "height": 2606,
+    "artist": "John W. M. Bunker and Clair Elsmere Turner",
+    "license": "Public domain",
+    "description": "Diagram of tooth structure.",
+    "caption": "Educational diagram for Physical Structures (Public domain)"
+  },
+  "data representation|computer networks": {
+    "title": "Data Representation",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Data-flow-diagram-notation.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/2/24/Data-flow-diagram-notation.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 220,
+    "height": 320,
+    "artist": "wooptoo",
+    "license": "Public domain",
+    "description": "Data flow diagram notation",
+    "caption": "Educational diagram for Data Representation (Public domain)"
+  },
+  "components|computer networks": {
+    "title": "Components",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Diagram_of_Lambda_Architecture_%28named_components%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/9/90/Diagram_of_Lambda_Architecture_%28named_components%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 532,
+    "height": 287,
+    "artist": "Textractor",
+    "license": "CC BY-SA 4.0",
+    "description": "Diagram showing the flow of data through the processing and serving layers of lambda architecture. Example named components are shown.",
+    "caption": "Educational diagram for Components (CC BY-SA 4.0)"
+  },
+  "introduction|computer networks": {
+    "title": "INTRODUCTION",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Bohr_atom_model.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/9/93/Bohr_atom_model.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 790,
+    "height": 669,
+    "artist": "JabberWok at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "description": "A vector graphic similar of an image originally created by User:PAR, of the Bohr model.",
+    "caption": "Educational diagram for INTRODUCTION (CC BY-SA 3.0)"
+  },
+  "types of errors|computer networks": {
+    "title": "Types of Errors",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Internet_Access_Networks.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Internet_Access_Networks.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 900,
+    "height": 600,
+    "artist": "BWenk",
+    "license": "CC BY-SA 4.0",
+    "description": "Various types of Internet Access Networks (Digital Subscriber Line, CableTV, Optical Fibre,WLAN, Cellular Networks, Satellites)",
+    "caption": "Educational diagram for Types of Errors (CC BY-SA 4.0)"
+  },
+  "wide area network|computer networks": null,
+  "local area network|computer networks": {
+    "title": "Local Area Network",
+    "source": "Wikimedia Commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Network_Library_LAN-ru.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Network_Library_LAN-ru.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "width": 703,
+    "height": 523,
+    "artist": "Kirill Borisenko",
+    "license": "CC BY-SA 4.0",
+    "description": "Представительная сеть академии с выходом во внешнюю сеть.",
+    "caption": "Educational diagram for Local Area Network (CC BY-SA 4.0)"
+  }
+}

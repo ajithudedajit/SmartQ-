@@ -1,0 +1,378 @@
+@import "tailwindcss";
+
+/* ============================================================
+   SmartQ — Academic Examination Platform Theme
+   Official Colour System:
+     Charcoal Black:   #171717
+     Forest Green:     #06110C
+     Crimson Red:      #A31C1B
+     White:            #FFFFFF
+     Muted Grey:       #A1A1AA
+     Border Grey:      #292929
+   ============================================================ */
+
+@theme {
+  --color-sq-bg: #111111;
+  --color-sq-charcoal: #171717;
+  --color-sq-panel: #171717;
+  --color-sq-elevated: #1f1f1f;
+  --color-sq-surface: #242424;
+
+  --color-sq-forest: #06110C;
+  --color-sq-forest-surface: #0a1711;
+  --color-sq-forest-border: #14281f;
+  --color-sq-forest-light: #16382a;
+
+  --color-sq-red: #A31C1B;
+  --color-sq-red-hover: #b82221;
+  --color-sq-red-dark: #661211;
+  --color-sq-red-glow: #A31C1B33;
+
+  --color-sq-border: #292929;
+  --color-sq-border-strong: #383838;
+
+  --color-sq-text: #FFFFFF;
+  --color-sq-text-secondary: #A1A1AA;
+  --color-sq-text-muted: #71717A;
+
+  --color-sq-emerald: #10B981;
+  --color-sq-amber: #F59E0B;
+
+  --font-serif: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #111111;
+  --charcoal: #171717;
+  --forest-green: #06110C;
+  --crimson-red: #A31C1B;
+  --white: #FFFFFF;
+  --muted-grey: #A1A1AA;
+  --border-grey: #292929;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #111111;
+  color: #FFFFFF;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 17, 12, 0.7) 0%, transparent 70%),
+    radial-gradient(circle at 90% 10%, rgba(163, 28, 27, 0.08) 0%, transparent 40%);
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid #A31C1B;
+  outline-offset: 2px;
+}
+
+/* Custom Dark Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #292929;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #383838;
+}
+
+/* Code & monospace fonts */
+pre, code {
+  font-family: var(--font-mono);
+}
+
+/* Editorial Serif Headings */
+.font-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+/* SmartQ Atmospheric Lighting */
+.crimson-ambient {
+  box-shadow: 0 0 50px 15px rgba(163, 28, 27, 0.15),
+              0 0 100px 30px rgba(163, 28, 27, 0.05);
+}
+
+.forest-ambient {
+  box-shadow: 0 0 60px 20px rgba(6, 17, 12, 0.8),
+              0 0 120px 40px rgba(10, 23, 17, 0.5);
+}
+
+/* SmartQ Premium Card Layouts */
+.sq-card {
+  background-color: #171717;
+  border: 1px solid #292929;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+}
+
+.sq-card-forest {
+  background-color: #081510;
+  border: 1px solid #162c20;
+  border-radius: 8px;
+}
+
+.sq-card-elevated {
+  background-color: #1f1f1f;
+  border: 1px solid #292929;
+  border-radius: 8px;
+}
+
+/* SmartQ Crimson Action Button */
+.sq-btn-red {
+  background-color: #A31C1B;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 10px 22px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sq-btn-red:hover {
+  background-color: #b82221;
+  box-shadow: 0 4px 16px rgba(163, 28, 27, 0.35);
+}
+
+.sq-btn-red:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* SmartQ Secondary / Ghost Button */
+.sq-btn-ghost {
+  background-color: #171717;
+  color: #A1A1AA;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  transition: all 0.15s ease;
+  border: 1px solid #292929;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sq-btn-ghost:hover {
+  color: #FFFFFF;
+  border-color: #383838;
+  background-color: #1f1f1f;
+}
+
+.sq-btn-forest {
+  background-color: #0b1c14;
+  color: #FFFFFF;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-size: 13px;
+  border: 1px solid #1a382a;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sq-btn-forest:hover {
+  background-color: #10261c;
+  border-color: #274d3b;
+}
+
+/* Sidebar navigation item */
+.sq-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #A1A1AA;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+
+.sq-nav-item:hover {
+  background-color: #1f1f1f;
+  color: #FFFFFF;
+}
+
+.sq-nav-item.active {
+  background-color: #1f1f1f;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-left: 2px solid #A31C1B;
+}
+
+/* Official Academic Examination Paper (Strict White Isolation) */
+.academic-sheet {
+  color-scheme: only light;
+  background-color: #FFFFFF !important;
+  color: #111111 !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  font-family: 'Times New Roman', Times, Georgia, serif;
+}
+
+.academic-sheet input,
+.academic-sheet textarea,
+.academic-sheet select {
+  font-family: var(--font-sans);
+  color-scheme: light;
+}
+
+/* Subtle Floating Animations */
+@keyframes subtle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-subtle-float {
+  animation: subtle-float 6s ease-in-out infinite;
+}
+
+/* A4 Discrete Sheet Styling */
+.a4-sheet-page {
+  width: 210mm;
+  min-height: 297mm;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* Print Optimization */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  header, footer, nav, aside,
+  .print\:hidden, button, .no-print {
+    display: none !important;
+  }
+
+  #root, main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    background: #FFFFFF !important;
+  }
+
+  .academic-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    color: #000000 !important;
+  }
+
+  .a4-sheet-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    padding: 12mm 16mm !important;
+    box-sizing: border-box !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: hidden !important;
+  }
+
+  .a4-sheet-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  .page-break-avoid {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .notes-printable-study-guide {
+    display: block !important;
+    width: 100% !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+    padding: 10mm 14mm !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .notes-printable-topic {
+    page-break-after: always !important;
+    break-after: page !important;
+    margin-bottom: 24px !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .notes-printable-topic:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

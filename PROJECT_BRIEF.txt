@@ -1,0 +1,184 @@
+================================================================================
+SMARTQ — AUTONOMOUS ACADEMIC ASSESSMENT & EXAMINATION STUDIO
+Comprehensive Architecture, Feature Specification & Design System Brief
+================================================================================
+
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+SmartQ is an autonomous, curriculum-grounded examination platform designed 
+specifically for engineering universities adhering to the VTU 2022 CBCS scheme 
+and Outcome-Based Education (OBE) accreditation standards (NBA/NAAC).
+
+The system transforms raw lecture notes, textbooks, and syllabus PDFs into:
+- Official university examination papers (VTU 100-mark semester finals & 50-mark 
+  Continuous Internal Evaluations / Internal Assessments).
+- Bloom's Taxonomy & Course Outcome (CO1–CO5 to PO1–PO12) correlation rubrics.
+- Interactive conceptual Multiple Choice Question (MCQ) quizzes with full rationales 
+  and syllabus citations.
+- Complete student & faculty printouts adhering strictly to official academic layout.
+
+Repository Location:
+C:\Users\Dell\Documents\SmartQ-Mini-Project
+
+
+2. DESIGN SYSTEM & VISUAL IDENTITY
+--------------------------------------------------------------------------------
+SmartQ features a bespoke editorial-academic aesthetic combining the rigor of an 
+official university board with modern digital craftsmanship.
+
+Exact Color System:
+- Charcoal Black:   #171717 (Core cards, sidebar, and container background)
+- Forest Green:     #06110C (Atmospheric depth, status surfaces, verified badges)
+- Crimson Red:      #A31C1B (Primary brand accent, Q-logo, active tabs, action buttons)
+- White:            #FFFFFF (High-contrast typography & isolated printable sheets)
+- Muted Grey:       #A1A1AA (Secondary editorial text and descriptions)
+- Border Grey:      #292929 (Thin structural dividers, matrix tables, card borders)
+
+Typography:
+- Display / Editorial Serif: Cormorant Garamond / Times New Roman (Academic headings)
+- Body: Inter / Apple System (Clean, legible application interfaces)
+- Monospace: JetBrains Mono (Subject codes, USN grids, formulas, and rubrics)
+
+
+3. COMPONENT ARCHITECTURE & IMPLEMENTATION
+--------------------------------------------------------------------------------
+
+A. MasterLandingView.jsx (Cinematic Editorial Landing Experience)
+   - Navigation: SmartQ brand mark with Crimson Q, Home, Features, Workflow, About,
+     Login, and Get Started triggers.
+   - Editorial Headline: "ASSESSMENT, REIMAGINED." in Cormorant Garamond display.
+   - Supporting Copy: "Transform academic notes into structured university examinations
+     with intelligent, syllabus-grounded assessment generation."
+   - Dual CTAs: "Start Creating" (Crimson primary) and "Explore Features" (Ghost secondary).
+   - 3D Academic Object: Layered university examination sheets with USN fill grids,
+     Module 1 questions with OR pairing, subtle crimson lighting, and embedded
+     Spline WebGL integration.
+   - Interactive modal dialogs for Features, Workflow, About, and Educator Login.
+
+B. App.jsx (Orchestrator & Application Dashboard)
+   - Left Sidebar: Overview, Upload Notes, Study Materials, Generate Question Paper,
+     Question Paper, Paper Preview, MCQ Studio, CO/PO Mapping, Export History, Settings.
+   - Top Bar: Global search, Python service connectivity badge, notification bell,
+     faculty identity badge, and mobile drawer toggle.
+   - Main Dashboard:
+     * Welcome heading: "Welcome Back, Faculty" (Jain College of Eng. & Res.).
+     * Processing status card in Forest Green surface (#06110C) with PyMuPDF, Groq AI,
+       and active document telemetry.
+     * Quick Actions: 4 rectangular cards for immediate navigation.
+     * Recently Uploaded Subjects: Real document stats (subject code, modules, words).
+     * Recent Question Paper Generations: Shows live validated papers or MCQs.
+   - Settings Panel: Institutional heading, examination scheme defaults, and model engine.
+
+C. UploadAcademicPdf.jsx & UploadZone.jsx (PDF Ingestion Cockpit)
+   - Large drag-and-drop dropzone with border hover highlights and PDF file browser.
+   - Real-time staging bar showing file name, size (MB), and extracted page counts.
+   - Extraction Mode Selector:
+     1. Smart Hybrid: Native PyMuPDF + PaddleOCR fallback.
+     2. Browser Only: Client-side PDF.js (zero server upload).
+     3. Dual Comparison Mode: Dual execution for WER/CER divergence inspection.
+   - Extraction Engine Parameters: Page-range selector (All Pages, 10, 25, 50) and
+     OCR toggle (Skip OCR for digital-only textbooks).
+   - Live extraction progress bar with percentual feedback and status telemetry.
+
+D. ExtractedStudyMaterial.jsx (Professional Document Reading Studio)
+   - Clear module navigation: Modules 1 to 5 selector with visual indicators of
+     detected vs incomplete/missing modules.
+   - Full-text academic reader with paragraph typography and page numbering.
+   - Search within notes with real-time query highlighting.
+   - Automated terminology highlighting for academic definitions and key concepts.
+   - Full inline editing capability with Save and Cancel actions.
+   - Direct button to advance into the Question Generation Studio.
+
+E. QuestionGenerationStudio.jsx (Assessment Configuration Workspace)
+   - Assessment Scheme Selector:
+     1. Full VTU Semester Examination (100 Marks, 5 Modules, Q1 OR Q2).
+     2. Continuous Internal Evaluation / IA (50 Marks).
+     3. Module-wise Practice (Flexible marks).
+     4. MCQ Generation Studio (Conceptual quiz items).
+   - Controls: Subject selection, Course code, Module focus, Topic checklist,
+     Bloom's Taxonomy levels (L1 Remember, L2 Understand, L3 Apply, L4 Analyze),
+     Marks distribution (5, 8, 10, 20 marks), Question counts, and Difficulty.
+   - Visual: Dark sphere with swirling Crimson rings and orbital particle indicators.
+   - Groq AI backend invocation with full schema preservation.
+
+F. GeneratedQuestionsView.jsx (Inspection & Editorial Studio)
+   - High-contrast question cards featuring Crimson Q-number badges (Q1, Q2a, etc.).
+   - Clean tags: Module, Marks, Course Outcome (CO1–CO5), and Bloom's Level (L1–L4).
+   - Citation & Evidence Snippet annotations linking back to lecture note text.
+   - Inline question and marks editing.
+   - Single-subquestion AI replacement ("Regenerate") using Groq AI.
+   - Delete/Remove subquestions with real paper state updates.
+
+G. QuestionPaperPreviewSheet.jsx (Authentic Examination Paper Simulation)
+   - Completely isolated from dark dashboard: Pure white paper background (#FFFFFF)
+     with jet black academic typography (Times / Serif).
+   - Official Institutional Header:
+     JAIN COLLEGE OF ENGINEERING & RESEARCH, BELAGAVI
+     Department of Computer Science & Engineering
+     Fifth Semester B.E. Examination / CIE - I
+   - 10-box USN fill grid, Course Code, Subject Title, Time, and Max Marks.
+   - Standard VTU instructions and module pairing (Q.1 vs Q.2 with — OR — dividers).
+   - Table headers: Q.No., Questions, Marks, CO, Bloom.
+   - Full print styling with zero dark borders and automatic page break rules.
+
+H. MCQViewer.jsx (Interactive Examination Interface & Quiz Runner)
+   - Interactive quiz runner and educator answer review modes.
+   - Question navigation strip (jump directly to any question 1..N).
+   - Visual answer states: Selected answer in Crimson (#A31C1B); Correct answer
+     in Forest Green (#06110C / #10B981).
+   - Previous and Next buttons, Submit Quiz with score summary and percentage.
+   - Detailed conceptual explanation card with syllabus notes page references.
+   - AI single-MCQ replacement support.
+
+I. COPOMappingView.jsx (OBE Course Outcome Attainment Matrix)
+   - Full CO1–CO5 to PO1–PO12 matrix computed strictly from validated question items.
+   - Mapping strength indicators:
+     * 3: Substantial (Crimson)
+     * 2: Moderate (Forest Green / Emerald)
+     * 1: Slight (Muted Grey)
+     * —: Unmapped
+   - Question-wise audit table with module, CO, PO, Bloom level, and marks.
+   - Never invents data; strictly respects paper structure.
+
+J. ExportQuestionPaperView.jsx (Export Studio & Pre-Flight Validation)
+   - Automated Examination Validation Checklist:
+     1. Question Count Verification (matches scheme criteria).
+     2. Marks Distribution Audit (validates exact 100 or 50 marks).
+     3. Duplicate Question Check (ensures zero redundant items).
+     4. Syllabus Module Coverage (verifies all required modules are represented).
+   - Multiple export options:
+     * Print / Save as PDF (window.print optimized).
+     * Plain Text (.txt) formatted for immediate institutional distribution.
+     * Structured JSON (.json) for LMS import.
+
+
+4. BACKEND ARCHITECTURE & SERVICES
+--------------------------------------------------------------------------------
+A. Express API (backend/server.js)
+   - Port: 3001
+   - Endpoints:
+     * GET  /api/health               -> Service health & Python availability
+     * POST /api/extract              -> PyMuPDF + PaddleOCR execution
+     * POST /api/normalize            -> Module normalization & boundary detection
+     * POST /api/generate-paper       -> Groq LLaMA 3.3 70B VTU question paper synthesis
+     * POST /api/replace-question     -> Single question subpart AI regeneration
+     * POST /api/generate-mcqs        -> 4-option conceptual MCQ synthesis
+     * POST /api/replace-mcq          -> Single MCQ AI regeneration
+
+B. Python Extraction Engine (backend/python/extractor.py)
+   - Native PyMuPDF (fitz) digital text stream extraction (~8ms per page).
+   - RapidOCR / PaddleOCR integration for scanned pages and embedded diagrams.
+   - Word count, layout orientation, and table preservation.
+
+C. Frontend API Client & Utilities (src/lib/)
+   - apiClient.js: Axios client with backend fallback handling and health polling.
+   - browserExtractor.js: Client-side PDF.js worker extraction & canvas rendering.
+   - exportUtils.js: TXT, JSON, and download triggers.
+
+
+5. VERIFICATION & QUALITY AUDIT
+--------------------------------------------------------------------------------
+- ESLint: 0 errors, 0 warnings (Command: npm run lint)
+- Vite Production Build: Completed in ~999ms (Command: npm run build)
+- Responsive Testing: Full adaptation for Desktop, Laptop, Tablet, and Mobile.
+================================================================================

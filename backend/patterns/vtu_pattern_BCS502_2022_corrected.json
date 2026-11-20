@@ -1,0 +1,3468 @@
+{
+  "schema_version": "1.1",
+  "config_id": "vtu_pattern_BCS502_2022_corrected",
+  "status_legend": {
+    "observed": "read directly from paper",
+    "inferred": "derived from evidence, verify",
+    "unknown": "not reliably readable; manual_review required",
+    "app_policy": "SmartQ design choice, not a VTU rule"
+  },
+  "metadata": {
+    "university": {
+      "value": "Visvesvaraya Technological University (VTU)",
+      "status": "inferred",
+      "supported_by": [
+        "P2",
+        "P3"
+      ],
+      "note": "Inferred from VTU watermarks on P2/P3, not directly printed in the visible paper text. Display as inferred until manually confirmed."
+    },
+    "institution_copy": {
+      "value": "CMR Institute of Technology library stamps (P2, P3 seen)",
+      "status": "observed",
+      "supported_by": [
+        "P2",
+        "P3"
+      ]
+    },
+    "subject_title": {
+      "value": "Computer Networks",
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "subject_code": {
+      "value": "BCS502",
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P4"
+      ],
+      "note": "Partly hidden in P3"
+    },
+    "branch": {
+      "value": null,
+      "status": "unknown",
+      "supported_by": [],
+      "note": "Not printed; manual review"
+    },
+    "semester": {
+      "value": "Fifth",
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "scheme": {
+      "value": "2022 CBCS",
+      "status": "inferred",
+      "supported_by": [
+        "P1"
+      ],
+      "note": "The 2022-23 effective date is stated on the model paper (P1). P2-P4 show CBCS scheme but do not independently establish the 2022 scheme year. Do not present 2022 as confirmed for every paper."
+    },
+    "exam_type": {
+      "value": "B.E./B.Tech. Degree Examination",
+      "status": "observed",
+      "supported_by": [
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "note": "Model paper prints 'B.E. Degree Examination'"
+    },
+    "sessions_seen": {
+      "value": [
+        "Model 2022-23",
+        "Dec 2024/Jan 2025",
+        "June/July 2025",
+        "Dec 2025/Jan 2026"
+      ],
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "duration_hours": {
+      "value": 3,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "max_marks": {
+      "value": 100,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    }
+  },
+  "instructions": {
+    "primary": {
+      "text": "Answer any FIVE full questions, choosing ONE full question from each module.",
+      "key": "answer_five_one_per_module",
+      "status": "observed",
+      "supported_by": [
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "primary_variant_model_paper": {
+      "text": "Answer any FIVE full questions, choosing at least ONE question from each MODULE.",
+      "status": "observed",
+      "supported_by": [
+        "P1"
+      ],
+      "note": "Equivalent in effect when exactly 5 questions are answered across 5 modules"
+    },
+    "legend": {
+      "text": "M: Marks, L: Bloom's level, C: Course outcomes",
+      "status": "observed",
+      "supported_by": [
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "other_instructions": []
+  },
+  "exam_rules": {
+    "full_questions_to_answer": {
+      "value": 5,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "answer_from_every_module": {
+      "value": true,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "min_questions_per_module": {
+      "value": 1,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "max_questions_per_module": {
+      "value": 1,
+      "status": "inferred",
+      "supported_by": [
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "note": "Follows from 'ONE full question from each module' and 5 total"
+    },
+    "alternatives_interchangeable_across_parts": {
+      "value": false,
+      "status": "inferred",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "note": "Choice is between whole questions; mixing sub-parts not stated"
+    },
+    "all_subquestions_compulsory": {
+      "value": true,
+      "status": "inferred",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "note": "Full question answered; no internal choice printed"
+    },
+    "internal_choice_within_subquestions": {
+      "value": false,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "marks_printed_across_all_questions": {
+      "value": 200,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "note": "10 questions x 20"
+    },
+    "marks_per_full_question": {
+      "value": 20,
+      "status": "observed",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ]
+    },
+    "marks_student_must_attempt": {
+      "value": 100,
+      "status": "inferred",
+      "supported_by": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "note": "5 x 20, equals max marks"
+    }
+  },
+  "modules": [
+    {
+      "module": 1,
+      "title": null,
+      "title_status": "not_printed (only 'Module-1' printed)",
+      "question_numbers": [
+        1,
+        2
+      ],
+      "alt_group": "M1",
+      "full_questions": 2,
+      "marks_per_full_question": 20,
+      "alternatives_same_module": true,
+      "recurring_topic_categories": {
+        "status": "inferred",
+        "observed_in_papers": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "topics": [
+          "TCP/IP layers and network models",
+          "transmission media",
+          "switching (circuit/packet/datagram/virtual circuit)",
+          "data communication fundamentals and topologies",
+          "OSI vs TCP/IP, encapsulation"
+        ]
+      }
+    },
+    {
+      "module": 2,
+      "title": null,
+      "title_status": "not_printed (only 'Module-2' printed)",
+      "question_numbers": [
+        3,
+        4
+      ],
+      "alt_group": "M2",
+      "full_questions": 2,
+      "marks_per_full_question": 20,
+      "alternatives_same_module": true,
+      "recurring_topic_categories": {
+        "status": "inferred",
+        "observed_in_papers": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "topics": [
+          "CRC/parity/checksum/Hamming distance numerical",
+          "framing, HDLC, PPP",
+          "flow and error control, stop-and-wait",
+          "multiple access: ALOHA, CSMA/CD, CSMA/CA, controlled access"
+        ]
+      }
+    },
+    {
+      "module": 3,
+      "title": null,
+      "title_status": "not_printed (only 'Module-3' printed)",
+      "question_numbers": [
+        5,
+        6
+      ],
+      "alt_group": "M3",
+      "full_questions": 2,
+      "marks_per_full_question": 20,
+      "alternatives_same_module": true,
+      "recurring_topic_categories": {
+        "status": "inferred",
+        "observed_in_papers": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "topics": [
+          "routing algorithms: distance vector, link state, Dijkstra, Bellman-Ford, RIP",
+          "OSPF/MOSPF, BGP",
+          "IPv6 format",
+          "IPv4 addressing, subnet allocation, NAT, DHCP",
+          "network-layer services, virtual circuits"
+        ]
+      }
+    },
+    {
+      "module": 4,
+      "title": null,
+      "title_status": "not_printed (only 'Module-4' printed)",
+      "question_numbers": [
+        7,
+        8
+      ],
+      "alt_group": "M4",
+      "full_questions": 2,
+      "marks_per_full_question": 20,
+      "alternatives_same_module": true,
+      "recurring_topic_categories": {
+        "status": "inferred",
+        "observed_in_papers": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "topics": [
+          "Go-Back-N, Selective Repeat, stop-and-wait",
+          "TCP connection establishment, segment format",
+          "TCP congestion and error control",
+          "transport services, ports, UDP"
+        ]
+      }
+    },
+    {
+      "module": 5,
+      "title": null,
+      "title_status": "not_printed (only 'Module-5' printed)",
+      "question_numbers": [
+        9,
+        10
+      ],
+      "alt_group": "M5",
+      "full_questions": 2,
+      "marks_per_full_question": 20,
+      "alternatives_same_module": true,
+      "recurring_topic_categories": {
+        "status": "inferred",
+        "observed_in_papers": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ],
+        "topics": [
+          "HTTP and web documents",
+          "e-mail: SMTP, POP, IMAP, MIME",
+          "DNS",
+          "FTP, SSH",
+          "client-server, P2P, sockets"
+        ]
+      }
+    }
+  ],
+  "question_structure_variants": [
+    {
+      "id": "two_part",
+      "labels": [
+        "a",
+        "b"
+      ],
+      "observed_mark_splits": [
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          8
+        ],
+        [
+          8,
+          12
+        ]
+      ],
+      "seen_in": [
+        "P2 Q5,Q7,Q8,Q9",
+        "P3 all",
+        "P4 Q2,Q3"
+      ]
+    },
+    {
+      "id": "three_part",
+      "labels": [
+        "a",
+        "b",
+        "c"
+      ],
+      "observed_mark_splits": [
+        [
+          4,
+          6,
+          10
+        ],
+        [
+          5,
+          7,
+          8
+        ],
+        [
+          5,
+          9,
+          6
+        ],
+        [
+          6,
+          6,
+          8
+        ],
+        [
+          6,
+          7,
+          7
+        ],
+        [
+          6,
+          8,
+          6
+        ],
+        [
+          7,
+          7,
+          6
+        ],
+        [
+          8,
+          4,
+          8
+        ],
+        [
+          8,
+          8,
+          4
+        ],
+        [
+          10,
+          6,
+          4
+        ]
+      ],
+      "seen_in": [
+        "P1 all",
+        "P2 Q1-4,Q6,Q10",
+        "P4 Q1,Q4-Q10"
+      ]
+    },
+    {
+      "id": "mixed_alternatives",
+      "observed": "Alternative questions need not share the same structure (e.g. P2 Q5 two-part vs Q6 three-part)",
+      "status": "observed"
+    }
+  ],
+  "papers": [
+    {
+      "paper_id": "P1",
+      "title": "Model Question Paper-1 (effective 2022-23)",
+      "session": "Model paper (2022-23 scheme)",
+      "source_files": [
+        "1000333800.jpg",
+        "1000333801.jpg"
+      ],
+      "subject_code_printed": "BCS502 (printed on page 2 only)",
+      "instruction_printed": "Answer any FIVE full questions, choosing at least ONE question from each MODULE.",
+      "columns": [
+        "Bloom's Taxonomy Level",
+        "COs",
+        "Marks"
+      ],
+      "bloom_format": "range per full question (L1,L2 or L1,L2,L3)",
+      "co_format": "range per full question, e.g. 1,2",
+      "label_format": "Q.01 / Q. 03",
+      "questions": [
+        {
+          "question_no": 1,
+          "printed_label": "Q.01",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            2
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1,
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe",
+              "topic_tag": "connectionless packet-switched network",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1,
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "logical connection in TCP/IP and TCP/IP reference model",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1,
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_list",
+              "topic_tag": "four basic topologies with advantages/disadvantages",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 2,
+          "printed_label": "Q.02",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            1
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1,
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain",
+              "topic_tag": "guided transmission media, twisted pair",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1,
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe",
+              "topic_tag": "TCP/IP reference model with diagram",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1,
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "compare",
+              "topic_tag": "OSI vs TCP/IP and reasons OSI failed",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 3,
+          "printed_label": "Q.03",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            4
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "solve_numerical",
+              "topic_tag": "CRC with given dataword and divisor",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "write_explain",
+              "topic_tag": "HDLC S-frame format and fields",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "differentiate",
+              "topic_tag": "ALOHA vs slotted ALOHA",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 4,
+          "printed_label": "Q.04",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            3
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_example",
+              "topic_tag": "bit-oriented framing, byte stuffing/unstuffing",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "CSMA/CD flow diagram",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain",
+              "topic_tag": "PPP and its services",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 5,
+          "printed_label": "Q.05",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            6
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "classful addressing with diagram",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_example",
+              "topic_tag": "least-cost tree using Dijkstra",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "solve_numerical",
+              "topic_tag": "ISP address block allocation, ranges, forwarding table",
+              "internal_items": 3
+            }
+          ]
+        },
+        {
+          "question_no": 6,
+          "printed_label": "Q.06",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            5
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "write_program",
+              "topic_tag": "Bellman-Ford algorithm",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_example",
+              "topic_tag": "OSPF",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2,
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "DHCP and its importance",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 7,
+          "printed_label": "Q.07",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            8
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "transport-layer services, process-to-process communication",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "list",
+              "topic_tag": "services and applications of TCP",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "stop-and-wait and Selective-Repeat",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 8,
+          "printed_label": "Q.08",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            7
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "TCP 3-way handshake connection establishment",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "TCP congestion control",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "FSM for Reno TCP",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 9,
+          "printed_label": "Q.09",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            10
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "transport-layer services with different protocols",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "differentiate",
+              "topic_tag": "client-server vs peer-to-peer paradigm",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "differentiate",
+              "topic_tag": "persistent vs non-persistent HTTP",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 10,
+          "printed_label": "Q.10",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            9
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "web documents and HTTP",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "iterative communication using TCP",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                1,
+                2,
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3,
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "Domain Name System",
+              "internal_items": 1
+            }
+          ]
+        }
+      ],
+      "derived": {
+        "questions_printed": 10,
+        "marks_printed_across_all_questions": 200,
+        "marks_per_full_question": [
+          20
+        ],
+        "marks_student_must_attempt": 100,
+        "structure_counts": {
+          "three_part": 10
+        },
+        "part_marks_frequency": {
+          "6": 10,
+          "7": 20
+        },
+        "bloom_single_level_counts": {},
+        "bloom_single_level_marks": {}
+      }
+    },
+    {
+      "paper_id": "P2",
+      "title": "Dec 2024/Jan 2025",
+      "session": "Dec.2024/Jan.2025",
+      "source_files": [
+        "1000333802.jpg",
+        "1000333803.jpg"
+      ],
+      "subject_code_printed": "BCS502",
+      "instruction_printed": "Answer any FIVE full questions, choosing ONE full question from each module. M: Marks, L: Bloom's level, C: Course outcomes.",
+      "columns": [
+        "M",
+        "L",
+        "C"
+      ],
+      "bloom_format": "single level per subquestion",
+      "co_format": "single CO per subquestion",
+      "label_format": "Q.1",
+      "notes": "Printed on CMR Institute library copy; Module-5 mapped to CO4 as printed.",
+      "questions": [
+        {
+          "question_no": 1,
+          "printed_label": "Q.1",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            2
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain",
+              "topic_tag": "data communication, characteristics, components",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain",
+              "topic_tag": "switching, circuit vs packet switched",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_sketch",
+              "topic_tag": "layers of TCP/IP protocol suite",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 2,
+          "printed_label": "Q.2",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            1
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain",
+              "topic_tag": "guided media, twisted pair",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain_diagram",
+              "topic_tag": "Virtual Circuit Network and three phases",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "write_note",
+              "topic_tag": "encapsulation/decapsulation at source host",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 3,
+          "printed_label": "Q.3",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            4
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain_diagram",
+              "topic_tag": "redundancy, CRC encoder/decoder",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "differentiate_explain",
+              "topic_tag": "flow vs error control, stop-and-wait",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 4,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "list_explain",
+              "topic_tag": "control fields of I, S, U frames",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 4,
+          "printed_label": "Q.4",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            3
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain_example",
+              "topic_tag": "Hamming distance, parity check code",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain",
+              "topic_tag": "framing, character-oriented and bit-oriented",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_flow_diagram",
+              "topic_tag": "CSMA/CA",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 5,
+          "printed_label": "Q.5",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            6
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "virtual-circuit approach for routing in packet-switched network",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "illustrate",
+              "topic_tag": "OSPF and BGP",
+              "internal_items": 2
+            }
+          ]
+        },
+        {
+          "question_no": 6,
+          "printed_label": "Q.6",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            5
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "IPv6 datagram format",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "write_algorithm",
+              "topic_tag": "Dijkstra shortest path",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 4,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "write_note",
+              "topic_tag": "RIP algorithm",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 7,
+          "printed_label": "Q.7",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            8
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "Go-Back-N protocol working",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_sketch",
+              "topic_tag": "TCP three-way handshake",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 8,
+          "printed_label": "Q.8",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            7
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "selective repeat protocol with outline",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "list_explain",
+              "topic_tag": "UDP services",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 9,
+          "printed_label": "Q.9",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            10
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_brief",
+              "topic_tag": "Secure Shell (SSH)",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "write_note",
+              "topic_tag": "HTTP request and response message formats",
+              "internal_items": 2
+            }
+          ]
+        },
+        {
+          "question_no": 10,
+          "printed_label": "Q.10",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            9
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 4,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "basic model of FTP",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 6,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe",
+              "topic_tag": "architecture of e-mail",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_brief",
+              "topic_tag": "recursive and iterative resolution in DNS",
+              "internal_items": 2
+            }
+          ]
+        }
+      ],
+      "derived": {
+        "questions_printed": 10,
+        "marks_printed_across_all_questions": 200,
+        "marks_per_full_question": [
+          20
+        ],
+        "marks_student_must_attempt": 100,
+        "structure_counts": {
+          "three_part": 6,
+          "two_part": 4
+        },
+        "part_marks_frequency": {
+          "4": 3,
+          "6": 8,
+          "8": 5,
+          "10": 10
+        },
+        "bloom_single_level_counts": {
+          "L1": 6,
+          "L2": 18,
+          "L3": 2
+        },
+        "bloom_single_level_marks": {
+          "L1": 38,
+          "L2": 146,
+          "L3": 16
+        }
+      }
+    },
+    {
+      "paper_id": "P3",
+      "title": "June/July 2025 (BCS502, code partly obscured)",
+      "session": "June/July 2025",
+      "source_files": [
+        "1000333804.jpg"
+      ],
+      "subject_code_printed": "'BCS...' partly hidden by overlay",
+      "instruction_printed": "Answer any FIVE full questions, choosing ONE full question from each module. M: Marks, L: Bloom's level, C: Course outcomes.",
+      "columns": [
+        "M",
+        "L",
+        "C"
+      ],
+      "bloom_format": "single level per subquestion",
+      "co_format": "single CO per subquestion",
+      "label_format": "Q.1",
+      "code_status": "inferred (title, semester, header style match BCS502)",
+      "questions": [
+        {
+          "question_no": 1,
+          "printed_label": "Q.1",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            2
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_explain_diagram",
+              "topic_tag": "data communications, characteristics, components",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "layers in TCP/IP suite",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 2,
+          "printed_label": "Q.2",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            1
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 12,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "guided and unguided transmission media",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe_sketch",
+              "topic_tag": "datagram network",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 3,
+          "printed_label": "Q.3",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            4
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 12,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe_program",
+              "topic_tag": "simple protocol of data link layer plus sliding window program",
+              "internal_items": 2
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "illustrate_example",
+              "topic_tag": "stop-and-wait protocol of DLL",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 4,
+          "printed_label": "Q.4",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            3
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 12,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "solve_numerical",
+              "topic_tag": "parity check, CRC, checksum",
+              "internal_items": 3
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "illustrate_flow_diagram",
+              "topic_tag": "CSMA/CA",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 5,
+          "printed_label": "Q.5",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            6
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "summarize_diagram",
+              "topic_tag": "IPv6 datagram packet format",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "develop_algorithm_explain",
+              "topic_tag": "Distance Vector Routing",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 6,
+          "printed_label": "Q.6",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            5
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_example",
+              "topic_tag": "MOSPF with diagram",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "develop_algorithm_explain",
+              "topic_tag": "Link State Routing",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 7,
+          "printed_label": "Q.7",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            8
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 12,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "illustrate_example",
+              "topic_tag": "Go-Back-N protocol",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "connectionless and connection-oriented services in transport layer",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 8,
+          "printed_label": "Q.8",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            7
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 12,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "illustrate_sketch",
+              "topic_tag": "TCP connection establishment and termination",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe_sketch",
+              "topic_tag": "TCP segment format and fields",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 9,
+          "printed_label": "Q.9",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            10
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "FTP and its two connections",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "SMTP and mail transfer phases",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 10,
+          "printed_label": "Q.10",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            9
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "MIME and its header",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 10,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "SSH and its components",
+              "internal_items": 1
+            }
+          ]
+        }
+      ],
+      "derived": {
+        "questions_printed": 10,
+        "marks_printed_across_all_questions": 200,
+        "marks_per_full_question": [
+          20
+        ],
+        "marks_student_must_attempt": 100,
+        "structure_counts": {
+          "two_part": 10
+        },
+        "part_marks_frequency": {
+          "8": 5,
+          "10": 10,
+          "12": 5
+        },
+        "bloom_single_level_counts": {
+          "L2": 18,
+          "L3": 2
+        },
+        "bloom_single_level_marks": {
+          "L2": 178,
+          "L3": 22
+        }
+      }
+    },
+    {
+      "paper_id": "P4",
+      "title": "Dec 2025/Jan 2026",
+      "session": "Dec.2025/Jan.2026",
+      "source_files": [
+        "1000333806.jpg",
+        "1000333807.jpg"
+      ],
+      "subject_code_printed": "BCS502 visible on photographed second page only",
+      "instruction_printed": "Answer any FIVE full questions, choosing ONE full question from each module. M: Marks, L: Bloom's level, C: Course outcomes.",
+      "columns": [
+        "M",
+        "L",
+        "C"
+      ],
+      "bloom_format": "single level per subquestion",
+      "co_format": "single CO per subquestion, many truncated by photo crop",
+      "label_format": "Q.1",
+      "linkage_status": "inferred: second-page photo (Q.6-Q.10) assumed to belong to this paper because it continues after Q.5 with matching format; header not visible",
+      "questions": [
+        {
+          "question_no": 1,
+          "printed_label": "Q.1",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            2
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "fundamental characteristics and data representation",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 6,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "types of connection and basic topologies",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 8,
+              "bloom_levels": [
+                1
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                1
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "packet switching and circuit switching",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 2,
+          "printed_label": "Q.2",
+          "module": 1,
+          "alt_group": "M1",
+          "alternative_question_nos": [
+            1
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "layers of TCP/IP protocol suite",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 12,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_evaluate",
+              "topic_tag": "types of packet switched networks and total delay time",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 3,
+          "printed_label": "Q.3",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            4
+          ],
+          "full_question_marks": 20,
+          "structure": "two_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 8,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_numerical",
+              "topic_tag": "types of errors, Hamming distance",
+              "internal_items": 3
+            },
+            {
+              "label": "b",
+              "marks": 12,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe_numerical",
+              "topic_tag": "CRC encoder/decoder with division",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 4,
+          "printed_label": "Q.4",
+          "module": 2,
+          "alt_group": "M2",
+          "alternative_question_nos": [
+            3
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_fsm",
+              "topic_tag": "stop-and-wait with FSM",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "three types of frames in HDLC",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "controlled-access protocol, reservation method",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 5,
+          "printed_label": "Q.5",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            6
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "services offered by network layer",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "define_differentiate",
+              "topic_tag": "address space, classful vs classless addressing",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "NAT",
+              "internal_items": 1
+            }
+          ]
+        },
+        {
+          "question_no": 6,
+          "printed_label": "Q.6",
+          "module": 3,
+          "alt_group": "M3",
+          "alternative_question_nos": [
+            5
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 6,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_detail",
+              "topic_tag": "IPv6 packet format",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                2
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "distance-vector routing",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 7,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "describe_detail",
+              "topic_tag": "BGP",
+              "internal_items": 1
+            }
+          ],
+          "page_source": "second-page photo, linkage inferred; photo skewed so marks-to-row alignment needs manual check"
+        },
+        {
+          "question_no": 7,
+          "printed_label": "Q.7",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            8
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 5,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "port numbers and ICANN ranges",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 9,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "Go-Back-N protocol",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 6,
+              "bloom_levels": [
+                3
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain_diagram",
+              "topic_tag": "TCP segment format",
+              "internal_items": 1
+            }
+          ],
+          "page_source": "second-page photo, linkage inferred; photo skewed so marks-to-row alignment needs manual check"
+        },
+        {
+          "question_no": 8,
+          "printed_label": "Q.8",
+          "module": 4,
+          "alt_group": "M4",
+          "alternative_question_nos": [
+            7
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "TCP connection establishment",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 4,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "error control in TCP using acknowledgements",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "three congestion-handling algorithms in TCP",
+              "internal_items": 1
+            }
+          ],
+          "page_source": "second-page photo, linkage inferred; photo skewed so marks-to-row alignment needs manual check"
+        },
+        {
+          "question_no": 9,
+          "printed_label": "Q.9",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            10
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 5,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss_diagram",
+              "topic_tag": "application-layer paradigms",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 7,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "sockets in process-to-process communication",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "HTTP connection types and message formats",
+              "internal_items": 1
+            }
+          ],
+          "page_source": "second-page photo, linkage inferred; photo skewed so marks-to-row alignment needs manual check"
+        },
+        {
+          "question_no": 10,
+          "printed_label": "Q.10",
+          "module": 5,
+          "alt_group": "M5",
+          "alternative_question_nos": [
+            9
+          ],
+          "full_question_marks": 20,
+          "structure": "three_part",
+          "parts": [
+            {
+              "label": "a",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": null,
+              "co_status": "unknown_truncated_or_not_printed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "POP and IMAP",
+              "internal_items": 1
+            },
+            {
+              "label": "b",
+              "marks": 4,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                4
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "discuss",
+              "topic_tag": "applications of SSH",
+              "internal_items": 1
+            },
+            {
+              "label": "c",
+              "marks": 8,
+              "bloom_levels": [
+                2
+              ],
+              "bloom_status": "observed",
+              "course_outcomes": [
+                3
+              ],
+              "co_status": "observed",
+              "program_outcomes": null,
+              "po_status": "not_printed",
+              "question_style": "explain",
+              "topic_tag": "resolution in DNS",
+              "internal_items": 1
+            }
+          ],
+          "page_source": "second-page photo, linkage inferred; photo skewed so marks-to-row alignment needs manual check"
+        }
+      ],
+      "derived": {
+        "questions_printed": 10,
+        "marks_printed_across_all_questions": 200,
+        "marks_per_full_question": [
+          20
+        ],
+        "marks_student_must_attempt": 100,
+        "structure_counts": {
+          "three_part": 8,
+          "two_part": 2
+        },
+        "part_marks_frequency": {
+          "4": 2,
+          "5": 2,
+          "6": 8,
+          "7": 3,
+          "8": 10,
+          "9": 1,
+          "12": 2
+        },
+        "bloom_single_level_counts": {
+          "L1": 3,
+          "L2": 22,
+          "L3": 3
+        },
+        "bloom_single_level_marks": {
+          "L1": 20,
+          "L2": 154,
+          "L3": 26
+        }
+      }
+    }
+  ],
+  "assessment_patterns": {
+    "question_styles": {
+      "status": "observed",
+      "values": [
+        "explain",
+        "describe",
+        "define_explain",
+        "differentiate",
+        "compare",
+        "list",
+        "illustrate",
+        "solve_numerical",
+        "write_algorithm",
+        "write_program",
+        "write_note",
+        "discuss"
+      ]
+    },
+    "numerical_modules_seen": {
+      "status": "inferred",
+      "values": {
+        "2": "CRC/parity/checksum/Hamming",
+        "3": "IPv4 address block allocation (P1)"
+      }
+    },
+    "bloom_taxonomy": {
+      "status": "observed",
+      "note": "P1 gives ranges; P2-P4 single levels; L1-L3 only, no L4+ seen",
+      "per_paper_counts": "see papers[].derived"
+    },
+    "difficulty_levels": {
+      "status": "unknown",
+      "note": "Not printed; infer only from Bloom's"
+    },
+    "co_mapping_conflict": "Module-to-CO mapping differs between papers (see conflicts)"
+  },
+  "smartq_generation_policy": {
+    "status": "app_policy",
+    "module_scoped_generation": true,
+    "partial_paper_allowed": true,
+    "per_selected_module": {
+      "full_questions": 2,
+      "relation": "OR alternatives",
+      "marks_each": 20,
+      "printed_marks_per_module": 40,
+      "note": "This is a module practice set unless all five modules are represented."
+    },
+    "never_generate_for_modules_without_notes": true,
+    "structure_selection": "choose a structure variant per full question from question_structure_variants; marks must sum to 20",
+    "long_answer_and_mcq_separate_workflows": true,
+    "mcq": {
+      "question_count": "ask user before generation",
+      "pattern_in_source_papers": null,
+      "status": "app_policy_not_observed_in_source_papers",
+      "note": "The uploaded source papers do not establish an MCQ exam pattern. MCQs are a separate SmartQ practice workflow, and the app must ask for the requested count before generation."
+    },
+    "repeat_previous_year_questions": {
+      "goal": "avoid_exact_and_near_duplicate_questions",
+      "exact_duplicates": "must be rejected by backend comparison",
+      "near_duplicates": "flag for review using semantic similarity; do not claim guaranteed zero repetition",
+      "compare_against": [
+        "uploaded_previous_year_questions",
+        "questions_generated_in_current_session"
+      ],
+      "enforced_by": "backend"
+    },
+    "co_po": {
+      "generated_later_by_ai": true,
+      "user_editable": true,
+      "po_present_in_papers": false,
+      "note": "CO values may be proposed by AI and must remain editable. PO values are not printed in the analyzed papers; label generated PO mappings as AI-suggested, not source-derived."
+    },
+    "generation_modes": {
+      "full_exam": {
+        "requires_notes_for_modules": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "questions_printed": 10,
+        "questions_per_module": 2,
+        "marks_per_full_question": 20,
+        "printed_marks_total": 200,
+        "student_attempts": 5,
+        "student_attempt_marks": 100,
+        "allow_missing_module_notes": false,
+        "label": "Full VTU-style question paper"
+      },
+      "module_practice": {
+        "requires_notes_for_modules": "only the selected module(s)",
+        "questions_per_selected_module": 2,
+        "marks_per_full_question": 20,
+        "printed_marks_per_selected_module": 40,
+        "label": "Module-wise practice set, NOT a complete 100-mark exam",
+        "allow_missing_module_notes": true
+      }
+    },
+    "partial_module_warning": "If notes are supplied for fewer than all five modules, generate only a clearly labelled module-wise practice set. Do not label it a full VTU exam and do not invent questions for modules without notes."
+  },
+  "validation": {
+    "rules": [
+      {
+        "id": "V01",
+        "severity": "warning",
+        "scope": "metadata",
+        "type": "required_fields",
+        "params": {
+          "fields": [
+            "university",
+            "subject_title",
+            "subject_code",
+            "semester",
+            "scheme",
+            "exam_type",
+            "duration_hours",
+            "max_marks"
+          ],
+          "allow_status": [
+            "observed",
+            "inferred"
+          ]
+        },
+        "description": "Required metadata fields must exist. Inferred values must retain their inferred label; unknown values must be null and listed for manual review."
+      },
+      {
+        "id": "V02",
+        "severity": "error",
+        "scope": "paper",
+        "type": "enum",
+        "params": {
+          "field": "module",
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "description": "Valid module numbers"
+      },
+      {
+        "id": "V03",
+        "severity": "error",
+        "scope": "paper",
+        "type": "enum",
+        "params": {
+          "field": "question_no",
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "description": "Valid full question numbers"
+      },
+      {
+        "id": "V04",
+        "severity": "error",
+        "scope": "question",
+        "type": "enum",
+        "params": {
+          "field": "part_label",
+          "values": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        "description": "Valid subquestion labels; labels contiguous from a"
+      },
+      {
+        "id": "V05",
+        "severity": "error",
+        "scope": "question",
+        "type": "range",
+        "params": {
+          "field": "part_count",
+          "min": 2,
+          "max": 3
+        },
+        "description": "Parts per full question"
+      },
+      {
+        "id": "V06",
+        "severity": "error",
+        "scope": "part",
+        "type": "range",
+        "params": {
+          "field": "marks",
+          "min": 1,
+          "integer": true
+        },
+        "description": "Marks must be positive integers"
+      },
+      {
+        "id": "V07",
+        "severity": "error",
+        "scope": "question",
+        "type": "equals",
+        "params": {
+          "field": "sum(part.marks)",
+          "value": 20
+        },
+        "description": "Every full question totals 20 marks (observed in all papers)"
+      },
+      {
+        "id": "V08",
+        "severity": "error",
+        "scope": "paper",
+        "type": "pairing",
+        "params": {
+          "pairs": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "same_module": true,
+          "relation": "OR"
+        },
+        "description": "Alternatives pair 2k-1 with 2k within one module"
+      },
+      {
+        "id": "V09",
+        "severity": "error",
+        "scope": "paper",
+        "type": "equals",
+        "params": {
+          "field": "questions_printed",
+          "value": 10,
+          "applies_when": "generation_mode == full_exam"
+        },
+        "description": "Full exam contains 10 full questions; module practice uses mode-specific counts."
+      },
+      {
+        "id": "V10",
+        "severity": "error",
+        "scope": "paper",
+        "type": "equals",
+        "params": {
+          "field": "marks_student_must_attempt",
+          "value": 100,
+          "derivation": "5 full questions x 20",
+          "applies_when": "generation_mode == full_exam"
+        },
+        "description": "Full exam attempt marks are 100 (5 full questions x 20)."
+      },
+      {
+        "id": "V11",
+        "severity": "info",
+        "scope": "paper",
+        "type": "equals",
+        "params": {
+          "field": "marks_printed_across_all_questions",
+          "value": 200,
+          "applies_when": "generation_mode == full_exam"
+        },
+        "description": "Full exam prints 200 marks across all alternatives; students attempt 100."
+      },
+      {
+        "id": "V12",
+        "severity": "error",
+        "scope": "paper",
+        "type": "module_selection",
+        "params": {
+          "students_answer": 5,
+          "one_per_module": true,
+          "applies_when": "generation_mode == full_exam"
+        },
+        "description": "Full exam requires one attempted full question from each of the five modules."
+      },
+      {
+        "id": "V13",
+        "severity": "error",
+        "scope": "paper",
+        "type": "equals",
+        "params": {
+          "field": "duration_hours",
+          "value": 3
+        },
+        "description": "Duration"
+      },
+      {
+        "id": "V14",
+        "severity": "error",
+        "scope": "paper",
+        "type": "equals",
+        "params": {
+          "field": "max_marks",
+          "value": 100
+        },
+        "description": "Maximum marks"
+      },
+      {
+        "id": "V15",
+        "severity": "error",
+        "scope": "paper",
+        "type": "contains",
+        "params": {
+          "field": "instructions",
+          "text_key": "answer_five_one_per_module"
+        },
+        "description": "Main instruction must appear"
+      },
+      {
+        "id": "V16",
+        "severity": "error",
+        "scope": "generation",
+        "type": "scope_limit",
+        "params": {
+          "rule": "Generate content only from supplied notes. Full-exam mode requires notes for all five modules. If fewer modules have notes, only module-practice mode is allowed and must be labelled as such. A selected module practice set contains two 20-mark OR alternatives."
+        },
+        "description": "Enforce notes-only scope and distinguish module practice from a complete exam."
+      },
+      {
+        "id": "V17",
+        "severity": "warning",
+        "scope": "generation",
+        "type": "duplicate_check",
+        "params": {
+          "against": [
+            "uploaded_previous_year_questions",
+            "same_paper",
+            "current_session"
+          ],
+          "enforced_by": "backend"
+        },
+        "description": "Backend rejects exact duplicates and flags likely semantic duplicates for review."
+      },
+      {
+        "id": "V18",
+        "severity": "info",
+        "scope": "generation",
+        "type": "editable",
+        "params": {
+          "fields": [
+            "bloom_levels",
+            "course_outcomes",
+            "program_outcomes"
+          ],
+          "may_be_ai_generated_later": true
+        },
+        "description": "AI-suggested Bloom/CO/PO mappings remain editable and are labelled by provenance."
+      },
+      {
+        "id": "V19",
+        "severity": "error",
+        "scope": "generation",
+        "type": "source_grounding",
+        "params": {
+          "source": "notes_uploaded_for_selected_module",
+          "unsupported_claims": "reject_or_regenerate",
+          "citation_or_evidence_required": true
+        },
+        "description": "Each generated question must be traceable to supplied notes; do not fill gaps from model knowledge."
+      },
+      {
+        "id": "V20",
+        "severity": "error",
+        "scope": "generation",
+        "type": "mode_consistency",
+        "params": {
+          "full_exam_requires_all_modules": true,
+          "partial_notes_force_module_practice": true,
+          "module_practice_label_required": true
+        },
+        "description": "Do not present a partial-module practice set as a complete 100-mark VTU paper."
+      },
+      {
+        "id": "V21",
+        "severity": "warning",
+        "scope": "metadata",
+        "type": "provenance_label",
+        "params": {
+          "fields": [
+            "university",
+            "scheme",
+            "max_questions_per_module",
+            "marks_student_must_attempt"
+          ],
+          "preserve_status": true
+        },
+        "description": "Keep inferred values explicitly marked as inferred in the UI and exported metadata."
+      }
+    ]
+  },
+  "conflicts": [
+    "Instruction wording: 'at least ONE question from each MODULE' (P1) vs 'ONE full question from each module' (P2-P4)",
+    "Bloom format: ranges (P1) vs single levels (P2-P4)",
+    "CO mapping: Module 5 = CO3,4 (P1), CO4 (P2), CO3 (P3); Module 4 = CO3,4 (P1), CO4 (P2), CO4/CO2/CO3 mixed (P3)",
+    "P3 Q5 maps Module-3 to CO2 and CO4 within one question",
+    "P4 Q2 (alternative of Q1, Module 1) is mapped CO2 while Q1 is CO1",
+    "Structure: 3-part (P1, P4, parts of P2) vs 2-part (P3, parts of P2)",
+    {
+      "id": "C_PARTIAL_MODULE_MODE",
+      "issue": "A two-question-per-module output for only one or some modules is not a complete 100-mark VTU examination.",
+      "resolution": "Separate full_exam and module_practice modes; partial notes must produce a clearly labelled module practice set.",
+      "status": "resolved_in_config_policy"
+    }
+  ],
+  "manual_review": [
+    "P4 second-page photo: linked to P4 by inference; marks column skewed",
+    "P4 CO values truncated for Q4, Q5, Q7, Q8, Q9, Q10a (set null)",
+    "P3 subject code partly hidden",
+    "Branch, scheme year for P2-P4, full university name",
+    "Whether P5 (21CS52) is a separate pattern: yes, see its own file",
+    "Confirm the full university name from an authoritative VTU source or an uncropped paper header before marking it observed.",
+    "Do not treat the 2022-23 scheme effective date on P1 as proof that P2-P4 are specifically the 2022 scheme; retain CBCS/inferred status.",
+    "Confirm P4 page linkage, skewed marks column, and truncated CO fields against the original scan before using those fields as ground truth.",
+    "Confirm the intended output mode in the UI: full exam requires notes for all five modules; fewer modules means module-wise practice only.",
+    "Implement all validation rules in backend code. This JSON documents rules but does not enforce them by itself."
+  ]
+}

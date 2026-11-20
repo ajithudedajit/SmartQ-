@@ -1,0 +1,430 @@
+{
+  "student_test_uid_alpha_123": {
+    "uploads": [
+      {
+        "id": "upload_1795019262438_rhnh8",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-18T16:27:42.438Z"
+      },
+      {
+        "id": "upload_1794932730007_eso1h",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-17T16:25:30.007Z"
+      },
+      {
+        "id": "upload_1794927065525_4jz61",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-17T14:51:05.525Z"
+      },
+      {
+        "id": "upload_1794922492963_x4r5n",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-17T13:34:52.963Z"
+      },
+      {
+        "id": "upload_1794921506349_mrkx0",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-17T13:18:26.349Z"
+      },
+      {
+        "id": "upload_1794749173428_js2l2",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-15T13:26:13.428Z"
+      },
+      {
+        "id": "upload_1794747863962_af6ke",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-15T13:04:23.962Z"
+      },
+      {
+        "id": "upload_1794746624794_n9mn3",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-15T12:43:44.794Z"
+      },
+      {
+        "id": "upload_1794741808014_skrrt",
+        "studentUid": "student_test_uid_alpha_123",
+        "filename": "StudentA_DBMS_Notes.pdf",
+        "fileSize": 4500000,
+        "pageCount": 18,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "moduleCount": 3,
+        "uploadedAt": "2026-11-15T11:23:28.014Z"
+      }
+    ],
+    "notes": [
+      {
+        "id": "notes_1795019262440_yvizy",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-18T16:27:42.440Z"
+      },
+      {
+        "id": "notes_1794932730009_cf0iq",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-17T16:25:30.009Z"
+      },
+      {
+        "id": "notes_1794927065527_nr189",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-17T14:51:05.527Z"
+      },
+      {
+        "id": "notes_1794922492964_66idt",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-17T13:34:52.964Z"
+      },
+      {
+        "id": "notes_1794921506350_v41to",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-17T13:18:26.350Z"
+      },
+      {
+        "id": "notes_1794749173429_x4f4y",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-15T13:26:13.429Z"
+      },
+      {
+        "id": "notes_1794747863964_tpxu7",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-15T13:04:23.964Z"
+      },
+      {
+        "id": "notes_1794746624797_d2fhc",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-15T12:43:44.797Z"
+      },
+      {
+        "id": "notes_1794741808015_7pthy",
+        "studentUid": "student_test_uid_alpha_123",
+        "topicCount": 4,
+        "subjectCode": "BCS502",
+        "subjectName": "Database Management Systems",
+        "generatedAt": "2026-11-15T11:23:28.015Z"
+      }
+    ],
+    "activities": [
+      {
+        "id": "act_1795019262440",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1795019262440
+      },
+      {
+        "id": "act_1795019262439",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1795019262439
+      },
+      {
+        "id": "act_1794932730009",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794932730009
+      },
+      {
+        "id": "act_1794932730008",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794932730008
+      },
+      {
+        "id": "act_1794927065527",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794927065527
+      },
+      {
+        "id": "act_1794927065526",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794927065526
+      },
+      {
+        "id": "act_1794922492964",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794922492964
+      },
+      {
+        "id": "act_1794922492963",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794922492963
+      },
+      {
+        "id": "act_1794921506351",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794921506351
+      },
+      {
+        "id": "act_1794921506349",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794921506349
+      },
+      {
+        "id": "act_1794749173429",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794749173429
+      },
+      {
+        "id": "act_1794749173429",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794749173429
+      },
+      {
+        "id": "act_1794747863964",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794747863964
+      },
+      {
+        "id": "act_1794747863963",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794747863963
+      },
+      {
+        "id": "act_1794746624797",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794746624797
+      },
+      {
+        "id": "act_1794746624795",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794746624795
+      },
+      {
+        "id": "act_1794741808015",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "Notes generated",
+        "desc": "4 topics – BCS502",
+        "time": "Just now",
+        "target": "notes",
+        "timestamp": 1794741808015
+      },
+      {
+        "id": "act_1794741808014",
+        "studentUid": "student_test_uid_alpha_123",
+        "title": "PDF extracted",
+        "desc": "StudentA_DBMS_Notes.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794741808014
+      }
+    ]
+  },
+  "4KNGLFWZmsNr0ISCOKSb2XHtAh63": {
+    "uploads": [
+      {
+        "id": "upload_1794746715903_9urqi",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "filename": "CN Module 2.pdf",
+        "fileSize": 2416890,
+        "pageCount": 58,
+        "subjectCode": "BCS502",
+        "subjectName": "Computer Networks",
+        "moduleCount": 2,
+        "uploadedAt": "2026-11-15T12:45:15.903Z"
+      },
+      {
+        "id": "upload_1794744652392_rhbzd",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "filename": "CN Module 2.pdf",
+        "fileSize": 2416890,
+        "pageCount": 58,
+        "subjectCode": "BCS502",
+        "subjectName": "Computer Networks",
+        "moduleCount": 2,
+        "uploadedAt": "2026-11-15T12:10:52.392Z"
+      },
+      {
+        "id": "upload_1794744599682_8taje",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "filename": "CN Module 2.pdf",
+        "fileSize": 2416890,
+        "pageCount": 58,
+        "subjectCode": "BCS502",
+        "subjectName": "Computer Networks",
+        "moduleCount": 2,
+        "uploadedAt": "2026-11-15T12:09:59.682Z"
+      },
+      {
+        "id": "upload_1794744583254_r9gn7",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "filename": "CN Module 1.pdf",
+        "fileSize": 2719902,
+        "pageCount": 65,
+        "subjectCode": "BCS502",
+        "subjectName": "Computer Networks",
+        "moduleCount": 1,
+        "uploadedAt": "2026-11-15T12:09:43.254Z"
+      }
+    ],
+    "notes": [],
+    "activities": [
+      {
+        "id": "act_1794746715903",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "title": "PDF extracted",
+        "desc": "CN Module 2.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794746715904
+      },
+      {
+        "id": "act_1794744652392",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "title": "PDF extracted",
+        "desc": "CN Module 2.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794744652392
+      },
+      {
+        "id": "act_1794744599682",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "title": "PDF extracted",
+        "desc": "CN Module 2.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794744599682
+      },
+      {
+        "id": "act_1794744583254",
+        "studentUid": "4KNGLFWZmsNr0ISCOKSb2XHtAh63",
+        "title": "PDF extracted",
+        "desc": "CN Module 1.pdf",
+        "time": "Just now",
+        "target": "study",
+        "timestamp": 1794744583254
+      }
+    ]
+  }
+}
