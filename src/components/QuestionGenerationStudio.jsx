@@ -1461,8 +1461,8 @@ export default function QuestionGenerationStudio({
 
       {/* STEP 8: CONFIRMATION & PRE-GENERATION ALLOCATION REVIEW MODAL */}
       {isConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="sq-card max-w-2xl w-full p-6 bg-[#171717] border border-[#A31C1B]/60 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="sq-card max-w-2xl w-full p-4 sm:p-6 bg-[#171717] border border-[#A31C1B]/60 shadow-2xl space-y-4 sm:space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#292929]">
               <div className="flex items-center gap-2.5">
                 <Sliders className="w-5 h-5 text-[#A31C1B]" />

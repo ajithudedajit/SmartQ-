@@ -22,7 +22,7 @@ export default function ExtractionEngineParameters({
   onExtract,
 }) {
   return (
-    <div className="rounded-[20px] bg-[#140E0F] border border-[rgba(210,170,150,0.14)] p-6 space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.7)] select-none">
+    <div className="rounded-[20px] bg-[#140E0F] border border-[rgba(210,170,150,0.14)] p-4 sm:p-6 space-y-5 sm:space-y-6 shadow-[0_8px_30px_rgba(0,0,0,0.7)] select-none">
       {/* Header */}
       <div className="flex items-center gap-2.5 pb-2 text-sm font-bold text-white tracking-tight font-sans">
         <Sliders className="w-4 h-4 text-[#EF3445] stroke-[2.2]" />

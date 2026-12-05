@@ -3,7 +3,8 @@
  * Typed wrappers around the SmartQ Express backend endpoints.
  */
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const BASE_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
 
 let authTokenProvider = null;
 
@@ -20,17 +21,27 @@ export function setAuthTokenProvider(provider) {
  * @returns {Promise<Object>}
  */
 export async function getAuthHeaders() {
+  const headers = {};
+  try {
+    const portalRole = localStorage.getItem('smartq_portal_role');
+    if (portalRole === 'teacher' || portalRole === 'student') {
+      headers['X-SmartQ-Role'] = portalRole;
+    }
+  } catch {
+    // ignore
+  }
+
   if (typeof authTokenProvider === 'function') {
     try {
       const token = await authTokenProvider();
       if (token) {
-        return { Authorization: `Bearer ${token}` };
+        headers.Authorization = `Bearer ${token}`;
       }
     } catch {
       // Continue without token
     }
   }
-  return {};
+  return headers;
 }
 
 /**
@@ -75,13 +86,17 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
 
   if (!response.ok) {
     let errorMsg = `Server error (HTTP ${response.status})`;
+    let fallbackToBrowser = response.status === 501;
     try {
       const errJson = await response.json();
       if (errJson?.error) errorMsg = errJson.error;
+      if (errJson?.fallbackToBrowser) fallbackToBrowser = true;
     } catch {
       // ignore
     }
-    throw new Error(errorMsg);
+    const err = new Error(errorMsg);
+    if (fallbackToBrowser) err.fallbackToBrowser = true;
+    throw err;
   }
 
   // Handle SSE streaming response
@@ -564,4 +579,152 @@ export async function deleteStudentRecord(recordId) {
   if (!res.ok) throw new Error(data.error || 'Failed to delete student record');
   return data.success;
 }
+
+// ---------------------------------------------------------------------------
+// Classroom Sharing & Live Quiz Marks API Wrappers
+// ---------------------------------------------------------------------------
+
+/**
+ * Fetch complete Teacher Classroom overview (shared notes, papers, quizzes & student marks).
+ */
+export async function fetchTeacherClassroomOverview() {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/teacher/overview`, {
+    headers: { ...authHeaders },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load teacher classroom overview');
+  return data;
+}
+
+/**
+ * Share generated Simple Notes package with students.
+ */
+export async function shareNotesToStudents(payload) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/notes/share`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to share notes with students');
+  return data.sharedNote;
+}
+
+/**
+ * Delete a shared notes package.
+ */
+export async function deleteSharedNotesApi(id) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/notes/${id}`, {
+    method: 'DELETE',
+    headers: { ...authHeaders },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to delete shared notes');
+  return data.success;
+}
+
+/**
+ * Share generated VTU/IA question paper with students.
+ */
+export async function sharePaperToStudents(payload) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/papers/share`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to share question paper with students');
+  return data.sharedPaper;
+}
+
+/**
+ * Delete a shared question paper.
+ */
+export async function deleteSharedPaperApi(id) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/papers/${id}`, {
+    method: 'DELETE',
+    headers: { ...authHeaders },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to delete shared paper');
+  return data.success;
+}
+
+/**
+ * Publish a live quiz for students.
+ */
+export async function publishQuizToStudents(payload) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/quizzes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to publish quiz');
+  return data.quiz;
+}
+
+/**
+ * Update quiz configuration/status (active/closed, allowRetake, showAnswersAfterSubmit).
+ */
+export async function updateQuizStatusApi(quizId, updates) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/quizzes/${quizId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(updates),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to update quiz');
+  return data.quiz;
+}
+
+/**
+ * Delete a quiz and its student submissions.
+ */
+export async function deletePublishedQuizApi(quizId) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/quizzes/${quizId}`, {
+    method: 'DELETE',
+    headers: { ...authHeaders },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to delete quiz');
+  return data.success;
+}
+
+/**
+ * Fetch student classroom feed (shared notes, shared papers, quizzes).
+ */
+export async function fetchStudentClassroomFeed() {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/student/feed`, {
+    headers: { ...authHeaders },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load student classroom feed');
+  return data;
+}
+
+/**
+ * Submit a student's quiz attempt for server-side grading and marks recording.
+ */
+export async function submitStudentQuizAttempt(quizId, payload) {
+  const authHeaders = await getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/api/classroom/quizzes/${quizId}/submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to submit quiz');
+  return data.submission;
+}
+
 

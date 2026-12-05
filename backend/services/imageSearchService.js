@@ -11,9 +11,12 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const CACHE_DIR = path.join(__dirname, '..', 'data');
+const CACHE_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'smartq-data')
+  : path.join(__dirname, '..', 'data');
 const CACHE_FILE = path.join(CACHE_DIR, 'image_cache.json');
 const memoryCache = new Map();
 

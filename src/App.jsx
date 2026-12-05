@@ -49,6 +49,8 @@ import SimpleNotesView from './components/SimpleNotesView';
 import SmartQDashboard from './components/dashboard/SmartQDashboard';
 import SmartQSidebar from './components/dashboard/SmartQSidebar';
 import SmartQTopbar from './components/dashboard/SmartQTopbar';
+import TeacherClassroomView from './components/classroom/TeacherClassroomView';
+import StudentClassroomView from './components/classroom/StudentClassroomView';
 
 // Authentication & Role-Based Access Control
 import { useAuth } from './context/AuthContext';
@@ -794,8 +796,15 @@ export default function App() {
     }
   }, [activeView]);
 
-  // Permitted views for Students (Stage 1)
-  const STUDENT_ALLOWED_VIEWS = ['dashboard', 'upload', 'study', 'notes'];
+  // Permitted views for Students (Stage 1 + Teacher Shared Materials & Live Quizzes)
+  const STUDENT_ALLOWED_VIEWS = [
+    'dashboard',
+    'upload',
+    'study',
+    'notes',
+    'teacher-materials',
+    'student-quizzes',
+  ];
 
   // Route guard: if student ever attempts to navigate to a teacher-only view, redirect to dashboard
   useEffect(() => {
@@ -1031,7 +1040,15 @@ export default function App() {
         if (extractionMode === 'browser') {
           extracted = await extractPdfBrowser(moduleFile);
         } else {
-          extracted = await uploadAndExtract(moduleFile, () => {}, { skip_ocr: skipOcr });
+          try {
+            extracted = await uploadAndExtract(moduleFile, () => {}, { skip_ocr: skipOcr });
+          } catch (extractErr) {
+            if (extractErr.fallbackToBrowser || String(extractErr.message).includes('PYTHON_UNAVAILABLE')) {
+              extracted = await extractPdfBrowser(moduleFile);
+            } else {
+              throw extractErr;
+            }
+          }
         }
 
         if (!extracted?.pages || extracted.pages.length === 0) {
@@ -1151,17 +1168,32 @@ export default function App() {
           setProgress(percent);
           setProgressMessage(msg);
         });
-      } else if (extractionMode === 'backend') {
-        finalResult = await uploadAndExtract(
-          file,
-          (percent, msg) => {
-            setProgress(percent);
-            setProgressMessage(msg);
-          },
-          extractionOptions
-        );
       } else {
-        finalResult = await uploadAndExtract(file, () => {}, extractionOptions);
+        try {
+          finalResult = await uploadAndExtract(
+            file,
+            extractionMode === 'backend'
+              ? (percent, msg) => {
+                  setProgress(percent);
+                  setProgressMessage(msg);
+                }
+              : () => {},
+            extractionOptions
+          );
+        } catch (extractErr) {
+          if (
+            extractErr.fallbackToBrowser ||
+            String(extractErr.message).includes('PYTHON_UNAVAILABLE')
+          ) {
+            setProgressMessage('Switching to browser PDF extractor...');
+            finalResult = await extractPdfBrowser(file, (percent, msg) => {
+              setProgress(percent);
+              setProgressMessage(msg);
+            });
+          } else {
+            throw extractErr;
+          }
+        }
       }
 
       if (!finalResult?.success) {
@@ -1478,6 +1510,7 @@ export default function App() {
           <SimpleNotesView
             normalizedDoc={normalizedDoc}
             onUploadNotesClick={() => handleNavigate('upload')}
+            onOpenClassroom={() => handleNavigate('classroom')}
             subjectCode={normalizedDoc?.subjectCode || 'BCS502'}
             subjectName={normalizedDoc?.subjectName || 'Computer Networks'}
           />
@@ -1517,6 +1550,7 @@ export default function App() {
             onReplaceQuestion={handleReplaceQuestion}
             isReplacing={isReplacing}
             onProceedToPreview={() => handleNavigate('preview')}
+            onOpenClassroom={() => handleNavigate('classroom')}
           />
         );
 
@@ -1527,6 +1561,7 @@ export default function App() {
             onBack={() => handleNavigate('questions')}
             onExportTxt={handleExportPaperTxt}
             onExportJson={handleExportPaperJson}
+            onOpenClassroom={() => handleNavigate('classroom')}
           />
         );
 
@@ -1540,9 +1575,25 @@ export default function App() {
               onBack={() => handleNavigate('generate')}
               onExportTxt={handleExportMCQTxt}
               onExportJson={handleExportMCQJson}
+              onOpenClassroom={() => handleNavigate('classroom')}
             />
           </div>
         );
+
+      case 'classroom':
+        return (
+          <TeacherClassroomView
+            generatedPaper={generatedPaper}
+            generatedMCQs={generatedMCQs}
+            onNavigate={handleNavigate}
+          />
+        );
+
+      case 'teacher-materials':
+        return <StudentClassroomView mode="materials" />;
+
+      case 'student-quizzes':
+        return <StudentClassroomView mode="quizzes" />;
 
       case 'mapping':
         return (
@@ -1558,6 +1609,7 @@ export default function App() {
             paper={generatedPaper}
             onExportTxt={handleExportPaperTxt}
             onExportJson={handleExportPaperJson}
+            onOpenClassroom={() => handleNavigate('classroom')}
           />
         );
 
@@ -1588,7 +1640,7 @@ export default function App() {
           onToggleMobile={() => setMobileMenuOpen(!mobileMenuOpen)}
         />
 
-        <main className={`flex-1 ${activeView === 'dashboard' || activeView === 'upload' || activeView === 'study' || activeView === 'notes' || activeView === 'questions' ? '' : 'p-4 sm:p-6 lg:p-8'}`}>
+        <main className={`flex-1 ${activeView === 'dashboard' || activeView === 'upload' || activeView === 'study' || activeView === 'notes' || activeView === 'questions' || activeView === 'classroom' || activeView === 'teacher-materials' || activeView === 'student-quizzes' ? '' : 'p-3 sm:p-6 lg:p-8'}`}>
           {renderView()}
         </main>
       </div>

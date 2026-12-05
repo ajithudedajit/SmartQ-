@@ -19,7 +19,10 @@ import {
   FileText,
   ArrowRight,
   HelpCircle,
+  Send,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import ClassroomShareModal from './classroom/ClassroomShareModal';
 
 export default function GeneratedQuestionsView({
   paper,
@@ -27,16 +30,19 @@ export default function GeneratedQuestionsView({
   onReplaceQuestion,
   isReplacing,
   onProceedToPreview,
+  onOpenClassroom,
 }) {
+  const { userRole } = useAuth();
   const [editingCardId, setEditingCardId] = useState(null);
   const [editText, setEditText] = useState('');
   const [editMarks, setEditMarks] = useState(5);
   const [replacingKey, setReplacingKey] = useState(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
 
   if (!paper || !paper.questions || paper.questions.length === 0) {
     return (
-      <div className="w-full min-h-full bg-[#090808] text-white px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto select-none font-sans">
-        <div className="relative rounded-2xl border-2 border-dashed border-[#C91F32]/65 hover:border-[#EF3445] bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] p-10 sm:p-14 text-center max-w-xl mx-auto shadow-[0_12px_40px_rgba(0,0,0,0.7)] space-y-4">
+      <div className="w-full min-h-full bg-[#090808] text-white px-3.5 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto select-none font-sans">
+        <div className="relative rounded-2xl border-2 border-dashed border-[#C91F32]/65 hover:border-[#EF3445] bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] p-6 sm:p-14 text-center max-w-xl mx-auto shadow-[0_12px_40px_rgba(0,0,0,0.7)] space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-[#2E1015] border border-[#C91F32]/70 flex items-center justify-center text-[#EF3445] shadow-[0_0_25px_rgba(201,31,50,0.4)] mx-auto">
             <FileText className="w-8 h-8" />
           </div>
@@ -156,9 +162,9 @@ export default function GeneratedQuestionsView({
   }
 
   return (
-    <div className="w-full min-h-full bg-[#090808] text-white px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-6 select-none font-sans">
+    <div className="w-full min-h-full bg-[#090808] text-white px-3.5 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-5 sm:space-y-6 select-none font-sans">
       {/* 1. Header Banner & Action Deck */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-6 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-4 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
         {/* Ambient red radial lighting */}
         <div className="absolute top-0 right-0 w-80 h-40 bg-[#C91F32]/10 blur-[60px] pointer-events-none rounded-full" />
 
@@ -188,6 +194,18 @@ export default function GeneratedQuestionsView({
             Total Subparts: <strong className="text-white">{questionItems.length}</strong> ·{' '}
             <strong className="text-white">{totalCalculatedMarks}</strong> Marks
           </div>
+
+          {userRole === 'teacher' && (
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(true)}
+              className="px-4 py-2.5 rounded-xl bg-[#0D2418] hover:bg-[#123322] border border-[rgba(25,185,120,0.45)] text-[#19B978] text-xs font-semibold cursor-pointer flex items-center gap-2 transition-colors"
+              title="Send generated question paper to students"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Send to Students</span>
+            </button>
+          )}
 
           {onProceedToPreview && (
             <button
@@ -347,6 +365,16 @@ export default function GeneratedQuestionsView({
           );
         })}
       </div>
+
+      <ClassroomShareModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        mode="paper"
+        paper={paper}
+        subjectCode={paper?.subjectCode || paper?.detectedSubjectCode || 'BCS502'}
+        subjectName={paper?.subjectName || paper?.detectedSubjectName || 'Computer Networks'}
+        onOpenClassroom={onOpenClassroom}
+      />
     </div>
   );
 }

@@ -73,7 +73,7 @@ export default function MasterLandingView({ onGetStarted }) {
       {/* ========================================================= */}
       {/* NAVIGATION BAR                                            */}
       {/* ========================================================= */}
-      <header className="relative z-30 w-full max-w-7xl mx-auto px-6 lg:px-12 pt-6 sm:pt-8 flex items-center justify-between">
+      <header className="relative z-30 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 pt-4 sm:pt-8 flex items-center justify-between">
         {/* Brand */}
         <div
           onClick={() => handleNav('Home')}
@@ -136,10 +136,10 @@ export default function MasterLandingView({ onGetStarted }) {
       {/* ========================================================= */}
       {/* HERO SECTION                                              */}
       {/* ========================================================= */}
-      <main className="relative z-20 w-full max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-16 flex-1 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left Column: Editorial Headline & Copy (7 cols) */}
-          <div className="lg:col-span-7 space-y-7">
+      <main className="relative z-20 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-12 py-8 sm:py-12 lg:py-16 flex-1 flex flex-col justify-center">
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+          {/* Headline & Copy: order-2 on mobile (below 3D visual), order-1 on desktop (left) */}
+          <div className="order-2 lg:order-1 lg:col-span-7 space-y-6 sm:space-y-7 w-full">
             {/* Academic Specification Tag */}
             <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded bg-[#171717] border border-[#292929] text-[11px] font-mono text-[#A1A1AA] tracking-wider uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#A31C1B]" />
@@ -148,16 +148,16 @@ export default function MasterLandingView({ onGetStarted }) {
 
             {/* Oversized Editorial Headline */}
             <div className="space-y-1">
-              <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[0.95]">
+              <h1 className="font-serif text-4xl xs:text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[0.95]">
                 ASSESSMENT,
               </h1>
-              <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light italic tracking-tight text-zinc-400 leading-[0.95]">
+              <h1 className="font-serif text-4xl xs:text-5xl sm:text-6xl lg:text-7xl font-light italic tracking-tight text-zinc-400 leading-[0.95]">
                 REIMAGINED.
               </h1>
             </div>
 
             {/* Supporting Text */}
-            <p className="text-base sm:text-lg text-[#A1A1AA] font-normal leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base md:text-lg text-[#A1A1AA] font-normal leading-relaxed max-w-xl">
               Transform academic notes into structured university examinations with intelligent,
               syllabus-grounded assessment generation.
             </p>
@@ -183,7 +183,7 @@ export default function MasterLandingView({ onGetStarted }) {
             </div>
 
             {/* Academic Foundation Specs */}
-            <div className="pt-8 border-t border-[#292929] grid grid-cols-3 gap-6 max-w-lg">
+            <div className="pt-8 border-t border-[#292929] grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-lg">
               <div>
                 <div className="text-sm font-semibold text-white">Lossless Parsing</div>
                 <div className="text-xs text-[#A1A1AA] mt-0.5">PyMuPDF &amp; OCR Engine</div>
@@ -199,8 +199,8 @@ export default function MasterLandingView({ onGetStarted }) {
             </div>
           </div>
 
-          {/* Right Column: 3D Academic Object & Layered Examination Sheets (5 cols) */}
-          <div className="lg:col-span-5 relative flex items-center justify-center">
+          {/* 3D Academic Object & Layered Sheets: order-1 on mobile (at top), order-2 on desktop (right) */}
+          <div className="order-1 lg:order-2 lg:col-span-5 relative flex items-center justify-center w-full">
             {/* Atmospheric glow behind documents */}
             <div className="absolute w-72 h-72 rounded-full bg-[#A31C1B]/15 blur-[90px] pointer-events-none" />
             <div className="absolute w-80 h-80 rounded-full bg-[#06110C] blur-[60px] pointer-events-none" />

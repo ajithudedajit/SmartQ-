@@ -34,7 +34,7 @@ export default function UploadAcademicPdf({
   onSkipOcrChange,
 }) {
   return (
-    <div className="w-full min-h-full bg-[#090808] text-white px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-6 select-none font-sans">
+    <div className="w-full min-h-full bg-[#090808] text-white px-3.5 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-5 sm:space-y-6 select-none font-sans">
       {/* 1. Hero Section */}
       <UploadPDFHero />
 

@@ -69,11 +69,14 @@ function isAuthorizedTeacherEmail(email) {
  * @param {boolean} emailVerified - Whether the email is verified
  * @returns {Promise<{ role: string, claimsUpdated: boolean }>}
  */
-async function syncUserRoleClaims(uid, email, emailVerified = false) {
-  const expectedRole = determineRole(email);
+async function syncUserRoleClaims(uid, email, emailVerified = false, preferredRole = null) {
+  const expectedRole =
+    preferredRole === 'teacher' || preferredRole === 'student'
+      ? preferredRole
+      : determineRole(email);
 
   if (!isConfigured()) {
-    console.warn(`[roleService] Firebase Admin not configured. Returning simulated role '${expectedRole}' for ${email}`);
+    console.warn(`[roleService] Firebase Admin not configured. Returning role '${expectedRole}' for ${email}`);
     return {
       role: expectedRole,
       claimsUpdated: false,

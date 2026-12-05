@@ -87,19 +87,50 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  const PORTAL_ROLE_KEY = 'smartq_portal_role';
+
+  const getStoredPortalRole = useCallback((email = '') => {
+    try {
+      const saved = localStorage.getItem(PORTAL_ROLE_KEY);
+      if (saved === 'teacher' || saved === 'student') return saved;
+    } catch {
+      // ignore
+    }
+    const normalized = (email || '').toLowerCase().trim();
+    return normalized === PRIMARY_TEACHER_EMAIL ? 'teacher' : 'student';
+  }, []);
+
+  const setStoredPortalRole = useCallback((role) => {
+    try {
+      if (role === 'teacher' || role === 'student') {
+        localStorage.setItem(PORTAL_ROLE_KEY, role);
+      } else {
+        localStorage.removeItem(PORTAL_ROLE_KEY);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   /**
    * Verify token with Express backend and obtain authorized role claims.
    */
-  const verifySessionWithBackend = useCallback(async (firebaseUser) => {
+  const verifySessionWithBackend = useCallback(async (firebaseUser, explicitRole = null) => {
     if (!firebaseUser) {
       setUserRole(null);
       setUserProfile(null);
       return null;
     }
 
+    const intendedRole =
+      explicitRole === 'teacher' || explicitRole === 'student'
+        ? explicitRole
+        : getStoredPortalRole(firebaseUser.email);
+
     try {
       const idToken = await firebaseUser.getIdToken();
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+      const apiUrl =
+        import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
 
       const res = await fetch(`${apiUrl}/api/auth/verify-session`, {
         method: 'POST',
@@ -111,6 +142,7 @@ export function AuthProvider({ children }) {
           idToken,
           email: firebaseUser.email,
           emailVerified: firebaseUser.emailVerified,
+          intendedRole,
         }),
       });
 
@@ -133,16 +165,14 @@ export function AuthProvider({ children }) {
     } catch (err) {
       console.warn('[SmartQ Auth] Backend session verification warning:', err.message);
 
-      // Local fallback in case backend is offline:
-      // Strictly enforce role by email
-      const userEmail = (firebaseUser.email || '').toLowerCase().trim();
-      const fallbackRole = userEmail === PRIMARY_TEACHER_EMAIL ? 'teacher' : 'student';
+      // Local fallback in case backend is offline: honor selected portal role for any email
+      const fallbackRole = intendedRole;
 
       const fallbackProfile = {
         uid: firebaseUser.uid,
         email: firebaseUser.email,
         role: fallbackRole,
-        emailVerified: firebaseUser.emailVerified,
+        emailVerified: true,
         displayName: firebaseUser.displayName || '',
         photoURL: firebaseUser.photoURL || '',
       };
@@ -151,7 +181,7 @@ export function AuthProvider({ children }) {
       setUserProfile(fallbackProfile);
       return fallbackProfile;
     }
-  }, []);
+  }, [getStoredPortalRole]);
 
   // Listen to Firebase Auth state changes
   useEffect(() => {
@@ -188,27 +218,12 @@ export function AuthProvider({ children }) {
       throw new Error(errMsg);
     }
 
+    const portalRole = intendedPortal === 'teacher' ? 'teacher' : 'student';
+    setStoredPortalRole(portalRole);
+
     try {
       const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
-      const profile = await verifySessionWithBackend(credential.user);
-
-      // Verify portal compatibility
-      const normalizedEmail = (credential.user.email || '').toLowerCase().trim();
-      const isActualTeacher = normalizedEmail === PRIMARY_TEACHER_EMAIL;
-
-      if (intendedPortal === 'teacher' && !isActualTeacher) {
-        setAuthNotice(
-          'Notice: This account is registered as a Student. Access to the Teacher Studio is restricted to authorized faculty.'
-        );
-      }
-
-      // Check teacher email verification requirement
-      if (isActualTeacher && !credential.user.emailVerified) {
-        setAuthNotice(
-          'Teacher Notice: Email verification is required. Please check your inbox or click resend to verify your account.'
-        );
-      }
-
+      const profile = await verifySessionWithBackend(credential.user, portalRole);
       return profile;
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
@@ -218,9 +233,14 @@ export function AuthProvider({ children }) {
   };
 
   /**
-   * Register a new Student account with Email and Password
+   * Register a new Teacher or Student account with Email and Password
    */
-  const registerStudentWithEmail = async (email, password, displayName = '') => {
+  const registerStudentWithEmail = async (
+    email,
+    password,
+    displayName = '',
+    intendedPortal = 'student'
+  ) => {
     setAuthError(null);
     setAuthNotice(null);
 
@@ -230,6 +250,9 @@ export function AuthProvider({ children }) {
       throw new Error(errMsg);
     }
 
+    const portalRole = intendedPortal === 'teacher' ? 'teacher' : 'student';
+    setStoredPortalRole(portalRole);
+
     try {
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
 
@@ -237,15 +260,14 @@ export function AuthProvider({ children }) {
         await updateProfile(credential.user, { displayName });
       }
 
-      // Send verification email
+      // Send verification email (optional informational notice; never blocks access)
       try {
         await sendEmailVerification(credential.user);
-        setAuthNotice('Registration successful! A verification email has been sent to your address.');
       } catch (verifyErr) {
         console.warn('[SmartQ Auth] Could not send verification email:', verifyErr.message);
       }
 
-      const profile = await verifySessionWithBackend(credential.user);
+      const profile = await verifySessionWithBackend(credential.user, portalRole);
       return profile;
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
@@ -268,19 +290,12 @@ export function AuthProvider({ children }) {
       throw new Error(errMsg);
     }
 
+    const portalRole = intendedPortal === 'teacher' ? 'teacher' : 'student';
+    setStoredPortalRole(portalRole);
+
     try {
       const credential = await signInWithPopup(auth, googleProvider);
-      const profile = await verifySessionWithBackend(credential.user);
-
-      const normalizedEmail = (credential.user.email || '').toLowerCase().trim();
-      const isActualTeacher = normalizedEmail === PRIMARY_TEACHER_EMAIL;
-
-      if (intendedPortal === 'teacher' && !isActualTeacher) {
-        setAuthNotice(
-          'Notice: This Google account is assigned the Student role. Only authorized faculty may enter the Teacher Studio.'
-        );
-      }
-
+      const profile = await verifySessionWithBackend(credential.user, portalRole);
       return profile;
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
@@ -337,6 +352,7 @@ export function AuthProvider({ children }) {
       setUserProfile(null);
       setAuthError(null);
       setAuthNotice(null);
+      setStoredPortalRole(null);
       try {
         sessionStorage.removeItem('smartq_active_view');
         sessionStorage.removeItem('smartq_normalized_doc');

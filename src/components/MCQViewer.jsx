@@ -26,8 +26,11 @@ import {
   HelpCircle,
   Loader2,
   FileText,
+  Send,
 } from 'lucide-react';
 import jcerLogo from '../assets/jcer-logo.png';
+import { useAuth } from '../context/AuthContext';
+import ClassroomShareModal from './classroom/ClassroomShareModal';
 
 export default function MCQViewer({
   mcqSet,
@@ -36,7 +39,10 @@ export default function MCQViewer({
   onBack,
   onExportTxt,
   onExportJson,
+  onOpenClassroom,
 }) {
+  const { userRole } = useAuth();
+  const [quizModalOpen, setQuizModalOpen] = useState(false);
   const [displayFormat, setDisplayFormat] = useState('quiz'); // 'quiz' | 'paper'
   const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
   const [userAnswers, setUserAnswers] = useState({});
@@ -224,6 +230,18 @@ export default function MCQViewer({
             <Download className="w-3.5 h-3.5" />
             <span>Download MCQ Paper (PDF)</span>
           </button>
+
+          {userRole === 'teacher' && (
+            <button
+              type="button"
+              onClick={() => setQuizModalOpen(true)}
+              className="text-xs py-1.5 px-3.5 rounded bg-[#0D2418] hover:bg-[#123322] border border-[rgba(25,185,120,0.45)] text-[#19B978] font-semibold cursor-pointer flex items-center gap-1.5 transition-colors"
+              title="Publish these MCQs as a Live Graded Quiz for Students"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Conduct Live Quiz</span>
+            </button>
+          )}
 
           {onExportTxt && (
             <button
@@ -680,6 +698,16 @@ export default function MCQViewer({
       </div>
       </>
       )}
+
+      <ClassroomShareModal
+        isOpen={quizModalOpen}
+        onClose={() => setQuizModalOpen(false)}
+        mode="quiz"
+        mcqs={mcqs}
+        subjectCode={mcqSet?.subjectCode || 'BCS502'}
+        subjectName={mcqSet?.subjectName || 'Computer Networks'}
+        onOpenClassroom={onOpenClassroom}
+      />
     </div>
   );
 }

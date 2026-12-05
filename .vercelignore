@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+backend/node_modules
+backend/venv
+backend/uploads
+backend/python/test_artifacts
+backend/**/__pycache__
+.env
+.env.*
+backend/.env
+backend/.env.*
+*serviceAccount*.json
+public/design-assets/debug_*
+public/design-assets/video_*
+public/videos/km_20261115_1440p_60f_20261115_110344.mp4

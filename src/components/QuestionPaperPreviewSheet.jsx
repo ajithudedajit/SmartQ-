@@ -30,15 +30,22 @@ import {
   RotateCcw,
   Sliders,
   AlertCircle,
+  Send,
 } from 'lucide-react';
 import jcerLogo from '../assets/jcer-logo.png';
+import { useAuth } from '../context/AuthContext';
+import ClassroomShareModal from './classroom/ClassroomShareModal';
 
 export default function QuestionPaperPreviewSheet({
   paper,
   onBack,
   onExportTxt,
   onExportJson,
+  onOpenClassroom,
+  readOnly = false,
 }) {
+  const { userRole } = useAuth();
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const isIA = paper?.mode === 'ia' || paper?.mode === 'internal_assessment';
 
   // Format today's date as DD/MM/YYYY
@@ -348,6 +355,7 @@ export default function QuestionPaperPreviewSheet({
           )}
 
           {/* Teacher Edit Mode Toggle Button */}
+          {!readOnly && (
           <button
             type="button"
             onClick={() => setIsEditing(!isEditing)}
@@ -370,6 +378,19 @@ export default function QuestionPaperPreviewSheet({
               </>
             )}
           </button>
+          )}
+
+          {!readOnly && userRole === 'teacher' && (
+            <button
+              type="button"
+              onClick={() => setShareModalOpen(true)}
+              className="text-xs py-1.5 px-3.5 rounded font-semibold bg-[#0D2418] hover:bg-[#123322] border border-[rgba(25,185,120,0.45)] text-[#19B978] flex items-center gap-1.5 cursor-pointer transition-colors"
+              title="Send this formatted question paper to students"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Send to Students</span>
+            </button>
+          )}
 
           {isEditing && (
             <button
@@ -854,6 +875,17 @@ export default function QuestionPaperPreviewSheet({
           </Fragment>
         ))}
       </div>
+
+      <ClassroomShareModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        mode="paper"
+        paper={paper}
+        defaultTitle={meta.evaluationTitle}
+        subjectCode={meta.code}
+        subjectName={meta.course}
+        onOpenClassroom={onOpenClassroom}
+      />
     </div>
   );
 }

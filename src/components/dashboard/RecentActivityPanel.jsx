@@ -13,12 +13,12 @@ export default function RecentActivityPanel({ onNavigate, file, userRole = 'teac
 
   if (isStudent && !file) {
     return (
-      <div className="bg-[#141011] border border-[rgba(210,170,150,0.18)] rounded-2xl p-5 shadow-lg flex flex-col justify-between h-[305px]">
+      <div className="bg-[#141011] border border-[rgba(210,170,150,0.18)] rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between min-h-[305px] overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[rgba(210,170,150,0.1)]">
           <div className="flex items-center gap-2.5">
-            <Clock className="w-5 h-5 text-[#F1E7D8] stroke-[2]" />
-            <h2 className="font-serif text-[18px] font-bold text-[#F1E7D8] tracking-tight">
+            <Clock className="w-5 h-5 text-[#F1E7D8] stroke-[2] shrink-0" />
+            <h2 className="font-serif text-[17px] sm:text-[18px] font-bold text-[#F1E7D8] tracking-tight">
               Recent Activity
             </h2>
           </div>
@@ -102,19 +102,19 @@ export default function RecentActivityPanel({ onNavigate, file, userRole = 'teac
       ];
 
   return (
-    <div className="bg-[#141011] border border-[rgba(210,170,150,0.18)] rounded-2xl p-5 shadow-lg flex flex-col justify-between h-[305px]">
+    <div className="bg-[#141011] border border-[rgba(210,170,150,0.18)] rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col justify-between min-h-[305px] overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-[rgba(210,170,150,0.1)]">
         <div className="flex items-center gap-2.5">
-          <Clock className="w-5 h-5 text-[#F1E7D8] stroke-[2]" />
-          <h2 className="font-serif text-[18px] font-bold text-[#F1E7D8] tracking-tight">
+          <Clock className="w-5 h-5 text-[#F1E7D8] stroke-[2] shrink-0" />
+          <h2 className="font-serif text-[17px] sm:text-[18px] font-bold text-[#F1E7D8] tracking-tight">
             Recent Activity
           </h2>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('export')}
-          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#240B10] border border-[rgba(239,52,69,0.5)] hover:border-[#EF3445] text-[12px] font-medium text-[#F1E7D8] transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#240B10] border border-[rgba(239,52,69,0.5)] hover:border-[#EF3445] text-[11px] sm:text-[12px] font-medium text-[#F1E7D8] transition-colors cursor-pointer shrink-0"
         >
           <span>View All</span>
           <ArrowRight className="w-3.5 h-3.5 text-[#EF3445]" />
@@ -122,7 +122,7 @@ export default function RecentActivityPanel({ onNavigate, file, userRole = 'teac
       </div>
 
       {/* Timeline List */}
-      <div className="relative flex flex-col justify-between flex-1 pt-3 pb-1 pl-4">
+      <div className="relative flex flex-col justify-between flex-1 pt-3 pb-1 pl-4 gap-3">
         {/* Continuous Glowing Red Timeline Line */}
         <div className="absolute left-[20px] top-4 bottom-4 w-[2px] bg-[#EF3445] shadow-[0_0_8px_#EF3445]" />
 
@@ -132,30 +132,30 @@ export default function RecentActivityPanel({ onNavigate, file, userRole = 'teac
             <div
               key={item.id}
               onClick={() => onNavigate(item.target)}
-              className="relative flex items-center justify-between group cursor-pointer"
+              className="relative flex items-center justify-between gap-2 group cursor-pointer"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 {/* Milestone Node on Red Line */}
-                <div className="absolute -left-[18px] w-2.5 h-2.5 rounded-full bg-white border-2 border-[#EF3445] shadow-[0_0_8px_#EF3445] z-10" />
+                <div className="absolute -left-[18px] w-2.5 h-2.5 rounded-full bg-white border-2 border-[#EF3445] shadow-[0_0_8px_#EF3445] z-10 shrink-0" />
 
                 {/* Circular Icon Container */}
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#4A1016] to-[#1F080B] border border-[rgba(239,52,69,0.5)] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(201,31,50,0.3)] group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#4A1016] to-[#1F080B] border border-[rgba(239,52,69,0.5)] flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(201,31,50,0.3)] group-hover:scale-105 transition-transform">
                   <Icon className="w-4 h-4 text-[#F1E7D8] stroke-[2]" />
                 </div>
 
                 {/* Activity Description */}
-                <div>
-                  <h4 className="text-[13.5px] font-bold text-white group-hover:text-[#EF3445] transition-colors leading-tight">
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-[13px] sm:text-[13.5px] font-bold text-white group-hover:text-[#EF3445] transition-colors leading-tight truncate">
                     {item.title}
                   </h4>
-                  <p className="text-[11.5px] text-[#B9B0A8] leading-tight mt-0.5">
+                  <p className="text-[11px] sm:text-[11.5px] text-[#B9B0A8] leading-tight mt-0.5 truncate">
                     {item.desc}
                   </p>
                 </div>
               </div>
 
               {/* Timestamp */}
-              <span className="text-[11px] text-[#B9B0A8] shrink-0 font-sans">
+              <span className="text-[10.5px] sm:text-[11px] text-[#B9B0A8] shrink-0 font-sans whitespace-nowrap pl-1">
                 {item.time}
               </span>
             </div>

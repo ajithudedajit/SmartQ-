@@ -12,6 +12,8 @@ import {
   ExternalLink,
   Settings,
   X,
+  Award,
+  Inbox,
 } from 'lucide-react';
 
 /**
@@ -38,6 +40,8 @@ export default function SmartQSidebar({
     { id: 'upload', label: 'Upload PDFs', icon: Upload },
     { id: 'study', label: 'Study Material', icon: BookOpen },
     { id: 'notes', label: 'Simple Notes', icon: Layers },
+    { id: 'teacher-materials', label: 'Teacher Materials', icon: Inbox },
+    { id: 'student-quizzes', label: 'Attend Quizzes', icon: Award },
   ];
 
   const teacherNavItems = [
@@ -49,6 +53,7 @@ export default function SmartQSidebar({
     { id: 'questions', label: 'Review Questions', icon: FileEdit },
     { id: 'preview', label: 'Print Preview', icon: Printer },
     { id: 'quizzes', label: 'MCQ Practice', icon: Target },
+    { id: 'classroom', label: 'Classroom & Marks', icon: Award },
     { id: 'mapping', label: 'CO/PO Mapping', icon: Share2 },
     { id: 'export', label: 'Export', icon: ExternalLink },
   ];

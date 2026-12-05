@@ -33,7 +33,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 
 export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
-  // Modes: 'teacher' | 'student' | 'register_student' | 'forgot_password'
+  // Modes: 'teacher' | 'student' | 'register_teacher' | 'register_student' | 'forgot_password'
   const [mode, setMode] = useState(initialMode);
 
   // Form states
@@ -99,7 +99,7 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
       return;
     }
 
-    if (mode === 'register_student') {
+    if (mode === 'register_student' || mode === 'register_teacher') {
       if (password.length < 6) {
         setAuthError('Password must be at least 6 characters.');
         return;
@@ -109,9 +109,10 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
         return;
       }
 
+      const targetPortal = mode === 'register_teacher' ? 'teacher' : 'student';
       try {
         setSubmitting(true);
-        await registerStudentWithEmail(email, password, displayName);
+        await registerStudentWithEmail(email, password, displayName, targetPortal);
       } catch {
         // handled in context
       } finally {
@@ -136,7 +137,8 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
     setAuthError(null);
     setAuthNotice(null);
 
-    const intendedPortal = mode === 'teacher' ? 'teacher' : 'student';
+    const intendedPortal =
+      mode === 'teacher' || mode === 'register_teacher' ? 'teacher' : 'student';
     try {
       setSubmitting(true);
       await loginWithGoogle(intendedPortal);
@@ -148,23 +150,24 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
   };
 
   const isTeacherMode = mode === 'teacher';
-  const isRegisterMode = mode === 'register_student';
+  const isTeacherPortal = mode === 'teacher' || mode === 'register_teacher';
+  const isRegisterMode = mode === 'register_student' || mode === 'register_teacher';
   const isForgotPasswordMode = mode === 'forgot_password';
 
   return (
     <div className="min-h-screen bg-[#090808] text-white flex flex-col justify-between selection:bg-[#C91F32]/40 selection:text-white font-sans">
       {/* Top Navigation Bar */}
-      <header className="px-6 sm:px-10 py-5 flex items-center justify-between border-b border-[rgba(210,170,150,0.12)] bg-[#090808]/90 backdrop-blur-md sticky top-0 z-20">
+      <header className="px-3 sm:px-10 py-3.5 sm:py-5 flex items-center justify-between border-b border-[rgba(210,170,150,0.12)] bg-[#090808]/90 backdrop-blur-md sticky top-0 z-20">
         <button
           type="button"
           onClick={onReturnHome}
-          className="flex items-center gap-3 hover:opacity-90 transition-opacity cursor-pointer text-left"
+          className="flex items-center gap-2 sm:gap-3 hover:opacity-90 transition-opacity cursor-pointer text-left"
           title="Return to Home"
         >
           <img
             src="/design-assets/smartq-brand-logo.png"
             alt="SmartQ"
-            className="h-8 w-auto object-contain"
+            className="h-7 sm:h-8 w-auto object-contain"
           />
           <span className="hidden sm:inline-block text-xs font-mono text-[#B9B0A8] uppercase tracking-wider pl-2 border-l border-[rgba(210,170,150,0.2)]">
             Academic Examination Platform
@@ -176,38 +179,38 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
           <button
             type="button"
             onClick={() => switchMode('teacher')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-              isTeacherMode
+            className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+              isTeacherPortal
                 ? 'bg-gradient-to-r from-[#7E1523] via-[#4D0E16] to-[#29080D] border border-[rgba(239,52,69,0.7)] text-white font-semibold shadow-[0_0_12px_rgba(201,31,50,0.4)]'
                 : 'text-[#B9B0A8] hover:text-white'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#EF3445]" />
-            <span>Teacher Portal</span>
+            <span><span className="hidden xs:inline">Teacher </span>Portal</span>
           </button>
           <button
             type="button"
             onClick={() => switchMode('student')}
-            className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
-              !isTeacherMode && !isForgotPasswordMode
+            className={`px-2.5 sm:px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer flex items-center gap-1.5 ${
+              !isTeacherPortal && !isForgotPasswordMode
                 ? 'bg-gradient-to-r from-[#7E1523] via-[#4D0E16] to-[#29080D] border border-[rgba(239,52,69,0.7)] text-white font-semibold shadow-[0_0_12px_rgba(201,31,50,0.4)]'
                 : 'text-[#B9B0A8] hover:text-white'
             }`}
           >
             <GraduationCap className="w-3.5 h-3.5 text-[#EF3445]" />
-            <span>Student Portal</span>
+            <span><span className="hidden xs:inline">Student </span>Portal</span>
           </button>
         </div>
       </header>
 
       {/* Main Form Centerpiece */}
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-8 relative">
+      <main className="flex-1 flex items-center justify-center p-3 sm:p-8 relative">
         {/* Subtle Ambient Radial Lighting */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[350px] bg-[#C91F32]/10 blur-[110px] pointer-events-none rounded-full" />
 
         <div className="w-full max-w-md relative z-10">
           {/* Main Auth Card */}
-          <div className="rounded-2xl bg-[#171313]/95 backdrop-blur-xl border border-[rgba(210,170,150,0.18)] p-6 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.8)] space-y-6">
+          <div className="rounded-2xl bg-[#171313]/95 backdrop-blur-xl border border-[rgba(210,170,150,0.18)] p-5 sm:p-9 shadow-[0_20px_50px_rgba(0,0,0,0.8)] space-y-5 sm:space-y-6">
             {/* Header Titles */}
             <div className="space-y-1.5 text-center">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3B1016]/40 border border-[#C91F32]/40 text-xs font-mono text-[#EF3445] mb-1">
@@ -216,7 +219,12 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Teacher Workspace</span>
                   </>
-                ) : isRegisterMode ? (
+                ) : mode === 'register_teacher' ? (
+                  <>
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>Teacher Registration</span>
+                  </>
+                ) : mode === 'register_student' ? (
                   <>
                     <GraduationCap className="w-3.5 h-3.5" />
                     <span>Student Registration</span>
@@ -237,7 +245,9 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
               <h1 className="text-2xl sm:text-[26px] font-bold font-serif text-white tracking-tight">
                 {isTeacherMode
                   ? 'Teacher Login'
-                  : isRegisterMode
+                  : mode === 'register_teacher'
+                  ? 'Create Teacher Account'
+                  : mode === 'register_student'
                   ? 'Create Student Account'
                   : isForgotPasswordMode
                   ? 'Reset Your Password'
@@ -246,12 +256,14 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
 
               <p className="text-xs text-[#B9B0A8] max-w-xs mx-auto leading-relaxed">
                 {isTeacherMode
-                  ? 'Sign in to access academic document extraction, question paper generation, and VTU blueprints.'
-                  : isRegisterMode
-                  ? 'Register with your student email to access syllabus study materials and visual learning guides.'
+                  ? 'Sign in with any email to access document extraction, question paper generation, and live quiz marks.'
+                  : mode === 'register_teacher'
+                  ? 'Register with any email to access the Teacher Studio, notes sharing, and quiz management.'
+                  : mode === 'register_student'
+                  ? 'Register with any email to access syllabus study materials, shared notes, and live quizzes.'
                   : isForgotPasswordMode
-                  ? 'Enter your verified account email to receive a secure password reset link.'
-                  : 'Sign in to access your student workspace, review conceptual notes, and track examination practice.'}
+                  ? 'Enter your account email to receive a secure password reset link.'
+                  : 'Sign in with any email to access your student workspace, teacher materials, and live quizzes.'}
               </p>
             </div>
 
@@ -316,7 +328,7 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
                     />
                   </svg>
                   <span>
-                    {isTeacherMode
+                    {isTeacherPortal
                       ? 'Continue as Teacher with Google'
                       : isRegisterMode
                       ? 'Sign up with Google'
@@ -357,7 +369,7 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
               {/* Email Input */}
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[#F1E7D8] block">
-                  {isTeacherMode ? 'Authorized Faculty Email' : 'Student Email Address'}
+                  {isTeacherPortal ? 'Faculty Email Address' : 'Student Email Address'}
                 </label>
                 <div className="relative flex items-center">
                   <Mail className="w-4 h-4 text-[#B9B0A8]/70 absolute left-3 pointer-events-none" />
@@ -366,7 +378,7 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder={isTeacherMode ? 'faculty@university.edu' : 'student@college.edu'}
+                    placeholder={isTeacherPortal ? 'faculty@university.edu' : 'student@college.edu'}
                     className="w-full bg-[#120D0D] border border-[rgba(210,170,150,0.22)] focus:border-[#EF3445] rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-[#B9B0A8]/40 outline-none transition-all"
                   />
                 </div>
@@ -450,7 +462,12 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
                     <Mail className="w-3.5 h-3.5" />
                     <span>Send Reset Email</span>
                   </>
-                ) : isRegisterMode ? (
+                ) : mode === 'register_teacher' ? (
+                  <>
+                    <span>Create Teacher Account</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                ) : mode === 'register_student' ? (
                   <>
                     <span>Create Student Account</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -482,25 +499,41 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
                 </button>
               ) : isRegisterMode ? (
                 <div>
-                  <span>Already have a student account? </span>
+                  <span>
+                    {mode === 'register_teacher'
+                      ? 'Already have a teacher account? '
+                      : 'Already have a student account? '}
+                  </span>
                   <button
                     type="button"
-                    onClick={() => switchMode('student')}
+                    onClick={() => switchMode(mode === 'register_teacher' ? 'teacher' : 'student')}
                     className="text-[#EF3445] hover:underline font-semibold cursor-pointer"
                   >
                     Log In
                   </button>
                 </div>
               ) : isTeacherMode ? (
-                <div>
-                  <span>Looking for student materials? </span>
-                  <button
-                    type="button"
-                    onClick={() => switchMode('student')}
-                    className="text-[#EF3445] hover:underline font-semibold cursor-pointer"
-                  >
-                    Switch to Student Portal
-                  </button>
+                <div className="space-y-1.5">
+                  <div>
+                    <span>Don&apos;t have a teacher account? </span>
+                    <button
+                      type="button"
+                      onClick={() => switchMode('register_teacher')}
+                      className="text-[#EF3445] hover:underline font-semibold cursor-pointer"
+                    >
+                      Create Teacher Account
+                    </button>
+                  </div>
+                  <div>
+                    <span>Looking for student materials? </span>
+                    <button
+                      type="button"
+                      onClick={() => switchMode('student')}
+                      className="text-[#F1E7D8] hover:text-white underline cursor-pointer"
+                    >
+                      Switch to Student Portal
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-1.5">

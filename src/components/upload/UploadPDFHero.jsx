@@ -11,18 +11,18 @@ import React from 'react';
  */
 export default function UploadPDFHero() {
   return (
-    <section className="relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#140C0D] via-[#100809] to-[#0A0707] border border-[rgba(210,170,150,0.14)] p-6 sm:p-7 shadow-[0_8px_32px_rgba(0,0,0,0.7)] select-none">
+    <section className="relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-[#140C0D] via-[#100809] to-[#0A0707] border border-[rgba(210,170,150,0.14)] p-4 sm:p-7 shadow-[0_8px_32px_rgba(0,0,0,0.7)] select-none">
       {/* Background Ambient Crimson Illumination */}
       <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-96 h-40 bg-[#C91F32]/15 blur-[60px] rounded-full pointer-events-none" />
 
       {/* Hero Content Grid: Left Text + Right Stretched Artwork */}
       <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 w-full">
-        {/* Left Column: Heading, Subtitle & Metadata Badges */}
-        <div className="flex flex-col max-w-xl shrink-0 w-full lg:w-auto">
+        {/* Left Column: Heading, Subtitle & Metadata Badges (order-2 on mobile, order-1 on desktop) */}
+        <div className="flex flex-col max-w-xl shrink-0 w-full lg:w-auto order-2 lg:order-1">
           {/* Header Title with Glowing Vertical Accent */}
           <div className="flex items-center gap-3 mb-2">
             <div className="w-[3px] h-8 sm:h-9 rounded-full bg-[#EF3445] shadow-[0_0_14px_rgba(239,52,69,0.9)] shrink-0" />
-            <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-bold text-white tracking-tight font-sans">
+            <h1 className="text-xl sm:text-3xl lg:text-[34px] font-bold text-white tracking-tight font-sans">
               Upload Study <span className="text-[#EF3445] drop-shadow-[0_0_16px_rgba(239,52,69,0.6)]">PDFs</span>
             </h1>
           </div>
@@ -49,8 +49,8 @@ export default function UploadPDFHero() {
           </div>
         </div>
 
-        {/* Center-to-Right Stretched Artwork: Fills the banner seamlessly connecting with text */}
-        <div className="relative flex-1 w-full lg:w-auto h-[160px] sm:h-[180px] lg:h-[195px] flex items-center justify-center overflow-hidden pointer-events-none select-none rounded-xl">
+        {/* Stretched Artwork: order-1 on mobile (above text), order-2 on desktop (right) */}
+        <div className="relative flex-1 w-full lg:w-auto h-[130px] xs:h-[160px] sm:h-[180px] lg:h-[195px] flex items-center justify-center overflow-hidden pointer-events-none select-none rounded-xl order-1 lg:order-2">
           <img
             src="/uploadpdfdesign/hero-of-pdfupload.png"
             alt="Upload PDF Illustration"

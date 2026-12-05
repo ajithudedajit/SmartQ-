@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+.vercel
 *.local
 .env
 .env.*
@@ -27,3 +28,5 @@ serviceAccountKey.json
 *.njsproj
 *.sln
 *.sw?
+
+.vercel

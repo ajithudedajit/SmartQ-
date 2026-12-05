@@ -7,7 +7,8 @@
 
 import { getAuthHeaders, uploadAndExtract, normalizeModules, recordStudentNotes } from '../../lib/apiClient';
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const BASE_URL =
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
 
 async function postJson(endpoint, body, signal) {
   const authHeaders = await getAuthHeaders();

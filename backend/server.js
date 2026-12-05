@@ -115,7 +115,12 @@ const upload = multer({
 const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: '10mb' }));
 
 // ---------------------------------------------------------------------------
@@ -350,6 +355,16 @@ app.post('/api/extract', extractLimiter, upload.single('pdf'), async (req, res) 
 
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded or file was rejected.' });
+  }
+
+  // On Vercel Node serverless runtime without Python/PyMuPDF, signal browser PDF extractor fallback cleanly
+  if (process.env.VERCEL && !process.env.PYTHON_BIN) {
+    cleanup();
+    return res.status(501).json({
+      error: 'PYTHON_UNAVAILABLE',
+      fallbackToBrowser: true,
+      message: 'Server-side Python extraction is not available in serverless environment. Switching to browser PDF extractor.',
+    });
   }
 
   try {
@@ -777,6 +792,10 @@ app.post('/api/notes/images-batch', async (req, res) => {
 const simpleNotesLearningRoutes = require('./routes/simpleNotesLearningRoutes');
 app.use('/api/notes/learning', simpleNotesLearningRoutes);
 
+// Classroom Sharing & Live Quiz Marks Routes (Teacher -> Student Notes, Papers, Quizzes & Marks)
+const classroomRoutes = require('./routes/classroomRoutes');
+app.use('/api/classroom', classroomRoutes);
+
 // ---------------------------------------------------------------------------
 // Multer error handler
 // ---------------------------------------------------------------------------
@@ -794,12 +813,16 @@ app.use((err, _req, res, _next) => {
 });
 
 // ---------------------------------------------------------------------------
-// Start Server
+// Start Server (local / standalone) & Export App (Vercel serverless)
 // ---------------------------------------------------------------------------
-app.listen(PORT, () => {
-  console.log(`SmartQ backend running on http://localhost:${PORT}`);
-  console.log(`Python binary: ${PYTHON_BIN}`);
-  console.log(`Groq AI Configured: ${groqService.isConfigured()} (Model: ${groqService.getModel()})`);
-  console.log(`Firebase Admin Configured: ${firebaseAdmin.isConfigured()}`);
-  console.log(`Primary Teacher Account: ${roleService.PRIMARY_TEACHER_EMAIL}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`SmartQ backend running on http://localhost:${PORT}`);
+    console.log(`Python binary: ${PYTHON_BIN}`);
+    console.log(`Groq AI Configured: ${groqService.isConfigured()} (Model: ${groqService.getModel()})`);
+    console.log(`Firebase Admin Configured: ${firebaseAdmin.isConfigured()}`);
+    console.log(`Primary Teacher Account: ${roleService.PRIMARY_TEACHER_EMAIL}`);
+  });
+}
+
+module.exports = app;

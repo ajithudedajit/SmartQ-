@@ -11,7 +11,7 @@
  *   3. Duplicate Question Detection
  *   4. Syllabus Module Coverage Validation
  */
-import { useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   CheckCircle2,
   AlertCircle,
@@ -19,13 +19,19 @@ import {
   Code,
   Printer,
   ShieldCheck,
+  Send,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import ClassroomShareModal from './classroom/ClassroomShareModal';
 
 export default function ExportQuestionPaperView({
   paper,
   onExportTxt,
   onExportJson,
+  onOpenClassroom,
 }) {
+  const { userRole } = useAuth();
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const isAvailable = !!paper && !!paper.questions && paper.questions.length > 0;
 
   function handlePrintPDF() {
@@ -112,9 +118,9 @@ export default function ExportQuestionPaperView({
       </div>
 
       {/* Main Studio Container */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Column: Validation Checklist & Export Actions (7 cols) */}
-        <div className="lg:col-span-7 sq-card p-6 sm:p-8 space-y-6 bg-[#171717] flex flex-col justify-between">
+      <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 items-stretch">
+        {/* Validation Checklist & Actions: order-2 on mobile (below document visual), order-1 on desktop (left) */}
+        <div className="order-2 lg:order-1 lg:col-span-7 sq-card p-5 sm:p-8 space-y-6 bg-[#171717] flex flex-col justify-between">
           <div className="space-y-5">
             <div className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2 pb-3 border-b border-[#292929]">
               <ShieldCheck className="w-4 h-4 text-[#A31C1B]" />
@@ -232,6 +238,18 @@ export default function ExportQuestionPaperView({
               <span>Print / Download Institutional PDF</span>
             </button>
 
+            {userRole === 'teacher' && (
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(true)}
+                disabled={!isAvailable}
+                className="w-full py-3 rounded-xl bg-[#0D2418] hover:bg-[#123322] border border-[rgba(25,185,120,0.45)] text-[#19B978] text-xs font-semibold cursor-pointer disabled:opacity-40 flex items-center justify-center gap-2 transition-colors"
+              >
+                <Send className="w-4 h-4" />
+                <span>Send Question Paper to Students</span>
+              </button>
+            )}
+
             {isAvailable && (
               <div className="flex items-center justify-center gap-3 pt-1">
                 <button
@@ -256,8 +274,8 @@ export default function ExportQuestionPaperView({
           </div>
         </div>
 
-        {/* Right Column: Layered 3D Document Presentation (5 cols) */}
-        <div className="lg:col-span-5 sq-card p-8 flex flex-col items-center justify-center relative overflow-hidden bg-[#171717] text-center">
+        {/* Layered 3D Document Graphic: order-1 on mobile (at top), order-2 on desktop (right) */}
+        <div className="order-1 lg:order-2 lg:col-span-5 sq-card p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden bg-[#171717] text-center min-h-[300px]">
           {/* Ambient Lighting */}
           <div className="absolute w-56 h-56 rounded-full bg-[#A31C1B]/15 blur-[80px] pointer-events-none" />
 
@@ -300,6 +318,16 @@ export default function ExportQuestionPaperView({
           </div>
         </div>
       </div>
+
+      <ClassroomShareModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        mode="paper"
+        paper={paper}
+        subjectCode={paper?.subjectCode || 'BCS502'}
+        subjectName={paper?.subjectName || 'Computer Networks'}
+        onOpenClassroom={onOpenClassroom}
+      />
     </div>
   );
 }

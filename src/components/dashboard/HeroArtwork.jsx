@@ -23,7 +23,7 @@ export default function HeroArtwork() {
   }, []);
 
   return (
-    <div className="relative w-full h-[260px] sm:h-[300px] md:h-[340px] lg:h-[382px] flex items-center justify-center lg:justify-end overflow-hidden">
+    <div className="relative w-full h-[200px] xs:h-[250px] sm:h-[300px] md:h-[340px] lg:h-[382px] flex items-center justify-center lg:justify-end overflow-hidden">
       {/* Real HTML5 Video - Seamlessly Embedded, Fully Contained within Dashboard */}
       <video
         ref={videoRef}

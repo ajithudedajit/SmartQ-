@@ -68,25 +68,25 @@ export default function FeatureShortcutCard({
       </div>
 
       {/* Bottom: Text Content */}
-      <div className="relative z-10 flex items-end justify-between w-full">
-        <div>
+      <div className="relative z-10 flex items-end justify-between w-full gap-2">
+        <div className="min-w-0 flex-1">
           <h3
-            className={`text-[15px] font-bold leading-tight ${
+            className={`text-[14px] sm:text-[15px] font-bold leading-tight truncate ${
               isActive ? 'text-white' : 'text-[#F1E7D8] group-hover:text-white'
             }`}
           >
             {title}
           </h3>
-          <p className="text-[12px] text-[#B9B0A8] leading-tight mt-1">
+          <p className="text-[11px] sm:text-[12px] text-[#B9B0A8] leading-tight mt-1 truncate">
             {subtitle}
           </p>
         </div>
 
         {/* Arrow (shown on active card or on hover) */}
         {isActive ? (
-          <ArrowRight className="w-4 h-4 text-white stroke-[2.2] shrink-0 ml-2" />
+          <ArrowRight className="w-4 h-4 text-white stroke-[2.2] shrink-0" />
         ) : (
-          <ArrowRight className="w-4 h-4 text-[#B9B0A8] opacity-0 group-hover:opacity-100 transition-opacity stroke-[2] shrink-0 ml-2" />
+          <ArrowRight className="w-4 h-4 text-[#B9B0A8] opacity-0 group-hover:opacity-100 transition-opacity stroke-[2] shrink-0" />
         )}
       </div>
     </button>

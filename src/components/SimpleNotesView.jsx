@@ -36,8 +36,11 @@ import {
   XCircle,
   ExternalLink,
   Bookmark,
+  Send,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { extractPdfBrowser } from '../lib/browserExtractor';
+import ClassroomShareModal from './classroom/ClassroomShareModal';
 import {
   analyzeDocumentLearning,
   generateTopicLearning,
@@ -70,6 +73,7 @@ const WORKSPACE_TABS = [
 export default function SimpleNotesView({
   normalizedDoc,
   onUploadNotesClick,
+  onOpenClassroom,
   subjectCode = 'BCS502',
   subjectName = 'Computer Networks',
 }) {
@@ -127,6 +131,7 @@ export default function SimpleNotesView({
   const [copiedTopicId, setCopiedTopicId] = useState(null);
   const [printScope, setPrintScope] = useState('selected');
   const [pendingTeacherPrompt, setPendingTeacherPrompt] = useState('');
+  const [shareModalOpen, setShareModalOpen] = useState(false);
 
   const isMountedRef = useRef(true);
   useEffect(() => {
@@ -162,9 +167,23 @@ export default function SimpleNotesView({
     setUploadingPdf(true);
     setUploadProgress({ percent: 8, message: 'Uploading and extracting PDF text & figures...' });
     try {
-      const extracted = await uploadAndExtract(file, (pct, msg) => {
-        if (isMountedRef.current) setUploadProgress({ percent: pct, message: msg });
-      });
+      let extracted = null;
+      try {
+        extracted = await uploadAndExtract(file, (pct, msg) => {
+          if (isMountedRef.current) setUploadProgress({ percent: pct, message: msg });
+        });
+      } catch (extractErr) {
+        if (
+          extractErr.fallbackToBrowser ||
+          String(extractErr.message).includes('PYTHON_UNAVAILABLE')
+        ) {
+          extracted = await extractPdfBrowser(file, (pct, msg) => {
+            if (isMountedRef.current) setUploadProgress({ percent: pct, message: msg });
+          });
+        } else {
+          throw extractErr;
+        }
+      }
       if (!extracted?.pages || extracted.pages.length === 0) {
         throw new Error('No readable pages were extracted from this PDF.');
       }
@@ -311,6 +330,30 @@ export default function SimpleNotesView({
   const completedSelectedCount = useMemo(
     () => selectedTopics.filter((t) => statusMap[t.topicId] === 'completed').length,
     [selectedTopics, statusMap]
+  );
+  const allCompletedNotesList = useMemo(
+    () =>
+      topics
+        .filter((t) => statusMap[t.topicId] === 'completed' && notesMap[t.topicId])
+        .map((t) => ({
+          ...notesMap[t.topicId],
+          topicId: t.topicId,
+          topicTitle: t.topicTitle,
+          moduleNumber: t.moduleNumber,
+        })),
+    [topics, statusMap, notesMap]
+  );
+  const selectedCompletedNotesList = useMemo(
+    () =>
+      selectedTopics
+        .filter((t) => statusMap[t.topicId] === 'completed' && notesMap[t.topicId])
+        .map((t) => ({
+          ...notesMap[t.topicId],
+          topicId: t.topicId,
+          topicTitle: t.topicTitle,
+          moduleNumber: t.moduleNumber,
+        })),
+    [selectedTopics, statusMap, notesMap]
   );
 
   // Track active study time subtly every 30s for active topic
@@ -575,8 +618,8 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
   // =========================================================================
   if (!effectiveDoc) {
     return (
-      <div className="w-full min-h-full bg-[#090808] text-white px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto font-sans">
-        <div className="relative rounded-2xl border-2 border-dashed border-[#C91F32]/65 hover:border-[#EF3445] bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] p-8 sm:p-14 text-center max-w-2xl mx-auto my-8 shadow-[0_12px_40px_rgba(0,0,0,0.7)] space-y-5 overflow-hidden transition-all">
+      <div className="w-full min-h-full bg-[#090808] text-white px-3.5 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto font-sans">
+        <div className="relative rounded-2xl border-2 border-dashed border-[#C91F32]/65 hover:border-[#EF3445] bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] p-5 sm:p-14 text-center max-w-2xl mx-auto my-8 shadow-[0_12px_40px_rgba(0,0,0,0.7)] space-y-5 overflow-hidden transition-all">
           <div className="w-16 h-16 rounded-2xl bg-[#2E1015] border border-[#C91F32]/70 flex items-center justify-center text-[#EF3445] shadow-[0_0_25px_rgba(201,31,50,0.4)] mx-auto">
             <BookOpen className="w-8 h-8" />
           </div>
@@ -657,7 +700,7 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
   const activeMastery = activeTopic ? learningState.mastery?.[activeTopic.topicId] : null;
 
   return (
-    <div className="w-full min-h-full bg-[#090808] text-white px-4 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-5 font-sans">
+    <div className="w-full min-h-full bg-[#090808] text-white px-3 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-4 sm:space-y-5 font-sans">
       {/* =====================================================================
           PRINTABLE A4 STUDY GUIDE (Preserved intact for @media print)
          ===================================================================== */}
@@ -716,7 +759,7 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
       {/* =====================================================================
           TOP WORKSPACE BANNER & DOCUMENT INPUT / LEARNING CONFIGURATION DECK
          ===================================================================== */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-5 sm:p-6 shadow-[0_12px_36px_rgba(0,0,0,0.65)] space-y-4 print:hidden">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-4 sm:p-6 shadow-[0_12px_36px_rgba(0,0,0,0.65)] space-y-4 print:hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#B9B0A8]">
@@ -777,6 +820,19 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
               <Download className="w-3.5 h-3.5 text-emerald-400" />
               <span>All PDF</span>
             </button>
+
+            {userRole === 'teacher' && (
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(true)}
+                disabled={allCompletedNotesList.length === 0}
+                className="text-xs py-2 px-3.5 rounded-xl bg-[#0D2418] hover:bg-[#123322] border border-[rgba(25,185,120,0.45)] text-[#19B978] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors"
+                title="Send generated study notes to all students"
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>Send to Students ({allCompletedNotesList.length})</span>
+              </button>
+            )}
 
             {isGenerating ? (
               <button
@@ -851,7 +907,7 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
             </select>
           </div>
 
-          <div className="ml-auto flex items-center gap-3 font-mono text-[11px] text-[#B9B0A8]">
+          <div className="w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-end gap-3 font-mono text-[11px] text-[#B9B0A8]">
             <span className="flex items-center gap-1">
               <CheckSquare className="w-3.5 h-3.5 text-emerald-400" />
               Completed: <strong className="text-white">{completedTopicsCount}/{totalTopicsCount}</strong>
@@ -912,7 +968,7 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
         {/* LEFT COLUMN: STRUCTURED TOPIC HIERARCHY & MASTERY NAVIGATOR (col-span-3) */}
         <aside
           aria-label="Chapter topics navigation"
-          className="lg:col-span-3 rounded-2xl bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-4 shadow-lg space-y-3.5 max-h-[900px] overflow-y-auto"
+          className="lg:col-span-3 rounded-2xl bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-4 shadow-lg space-y-3.5 max-h-[380px] lg:max-h-[900px] overflow-y-auto"
         >
           <div className="space-y-2 pb-3 border-b border-[rgba(210,170,150,0.16)]">
             <div className="flex items-center justify-between">
@@ -1333,6 +1389,18 @@ ${(note.pedagogy?.rememberThis || note.rememberThis || []).map((p) => `- ${p}`).
           )}
         </div>
       </div>
+
+      <ClassroomShareModal
+        isOpen={shareModalOpen}
+        onClose={() => setShareModalOpen(false)}
+        mode="notes"
+        defaultTitle={`${effectiveDoc?.subjectCode || subjectCode} Study Notes (${allCompletedNotesList.length} Topics)`}
+        subjectCode={effectiveDoc?.subjectCode || subjectCode}
+        subjectName={effectiveDoc?.subjectName || subjectName}
+        allCompletedNotes={allCompletedNotesList}
+        selectedCompletedNotes={selectedCompletedNotesList}
+        onOpenClassroom={onOpenClassroom}
+      />
     </div>
   );
 }

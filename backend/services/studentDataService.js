@@ -8,9 +8,12 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
-const DATA_DIR = path.resolve(__dirname, '../data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'smartq-data')
+  : path.resolve(__dirname, '../data');
 const STORAGE_FILE = path.resolve(DATA_DIR, 'student_records.json');
 
 // In-memory cache for fast lookups

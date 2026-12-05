@@ -175,9 +175,9 @@ export default function ExtractedStudyMaterial({
   const paragraphs = pageText.split(/\n\n+/);
 
   return (
-    <div className="w-full min-h-full bg-[#090808] text-white px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-6 select-none font-sans">
+    <div className="w-full min-h-full bg-[#090808] text-white px-3.5 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-5 sm:space-y-6 select-none font-sans">
       {/* 1. Header Banner & Action Button */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-6 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-4 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Ambient red radial lighting */}
         <div className="absolute top-0 right-0 w-80 h-40 bg-[#C91F32]/10 blur-[60px] pointer-events-none rounded-full" />
 
@@ -220,7 +220,7 @@ export default function ExtractedStudyMaterial({
                 key={modNum}
                 type="button"
                 onClick={() => setSelectedModuleNum(modNum)}
-                className={`text-xs px-4 py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center gap-2 ${
+                className={`text-xs px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
                   isSelected
                     ? 'bg-gradient-to-r from-[#7E1523] via-[#4D0E16] to-[#29080D] border border-[rgba(239,52,69,0.7)] shadow-[0_0_14px_rgba(201,31,50,0.4),inset_0_1px_1px_rgba(255,255,255,0.2)] text-white font-semibold'
                     : isAvail
@@ -291,9 +291,9 @@ export default function ExtractedStudyMaterial({
                     ]).map((topic, tIdx) => (
                       <li
                         key={tIdx}
-                        className="p-2.5 rounded-xl bg-[#1A1112]/90 border border-[rgba(210,170,150,0.14)] hover:border-[rgba(239,52,69,0.35)] transition-colors flex items-center justify-between text-[#F1E7D8]/90"
+                        className="p-2.5 rounded-xl bg-[#1A1112]/90 border border-[rgba(210,170,150,0.14)] hover:border-[rgba(239,52,69,0.35)] transition-colors flex items-center justify-between gap-2 text-[#F1E7D8]/90"
                       >
-                        <span className="truncate pr-2 font-medium">{topic}</span>
+                        <span className="min-w-0 flex-1 truncate pr-2 font-medium">{topic}</span>
                         <span className="text-[10px] text-[#EF3445] font-mono font-bold shrink-0 px-2 py-0.5 rounded bg-[#2E1015] border border-[#C91F32]/50">
                           M{selectedModuleNum}
                         </span>

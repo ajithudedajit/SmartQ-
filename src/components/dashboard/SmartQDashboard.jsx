@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, BookOpen, FilePlus, Target, Share2, Layers } from 'lucide-react';
+import { FileText, BookOpen, FilePlus, Target, Share2, Layers, Inbox, Award } from 'lucide-react';
 import DashboardHero from './DashboardHero';
 import FeatureShortcutCard from './FeatureShortcutCard';
 import StudyMaterialPanel from './StudyMaterialPanel';
@@ -85,6 +85,20 @@ export default function SmartQDashboard({
       icon: BookOpen,
       isActive: false,
     },
+    {
+      id: 'teacher-materials',
+      title: 'Teacher Materials',
+      subtitle: 'Notes & papers from faculty',
+      icon: Inbox,
+      isActive: false,
+    },
+    {
+      id: 'student-quizzes',
+      title: 'Attend Quizzes',
+      subtitle: 'Live tests & view your marks',
+      icon: Award,
+      isActive: false,
+    },
   ];
 
   const featureCards = isStudent ? studentFeatureCards : teacherFeatureCards;
@@ -95,15 +109,9 @@ export default function SmartQDashboard({
       <DashboardHero onNavigate={onNavigate} userRole={userRole} />
 
       {/* 2. Main Content Body: Feature Cards & Bottom Panels */}
-      <div className="px-6 lg:px-8 py-5 space-y-5">
+      <div className="px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 sm:space-y-5">
         {/* Feature Shortcut Cards */}
-        <div
-          className={`grid gap-4 ${
-            isStudent
-              ? 'grid-cols-1 sm:grid-cols-3'
-              : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
-          }`}
-        >
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {featureCards.map((card) => (
             <FeatureShortcutCard
               key={card.id}

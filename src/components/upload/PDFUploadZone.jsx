@@ -68,7 +68,7 @@ export default function PDFUploadZone({
         }}
         onDragLeave={() => setDragOver(false)}
         onDrop={onDrop}
-        className={`relative w-full rounded-[22px] border-2 border-dashed overflow-hidden flex flex-col items-center justify-center min-h-[415px] p-8 sm:p-12 text-center transition-all duration-300 ${
+        className={`relative w-full rounded-[22px] border-2 border-dashed overflow-hidden flex flex-col items-center justify-center min-h-[415px] p-5 sm:p-8 md:p-12 text-center transition-all duration-300 ${
           dragOver
             ? 'border-[#EF3445] bg-[#221013] shadow-[0_0_40px_rgba(239,52,69,0.4)] scale-[1.01]'
             : 'border-[#C91F32]/75 hover:border-[#EF3445] bg-gradient-to-b from-[#140D0E] via-[#100A0B] to-[#0D0708] shadow-[0_12px_40px_rgba(0,0,0,0.75)]'
@@ -91,7 +91,7 @@ export default function PDFUploadZone({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#C91F32] via-[#B21B2B] to-[#8E1522] hover:from-[#EF3445] hover:to-[#A31C1B] border border-[rgba(239,52,69,0.85)] shadow-[0_4px_22px_rgba(201,31,50,0.55),inset_0_1px_1px_rgba(255,255,255,0.25)] text-white text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.99] cursor-pointer mb-5"
+            className="flex items-center gap-2.5 px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl bg-gradient-to-r from-[#C91F32] via-[#B21B2B] to-[#8E1522] hover:from-[#EF3445] hover:to-[#A31C1B] border border-[rgba(239,52,69,0.85)] shadow-[0_4px_22px_rgba(201,31,50,0.55),inset_0_1px_1px_rgba(255,255,255,0.25)] text-white text-xs sm:text-sm font-semibold transition-all hover:scale-[1.02] active:scale-[0.99] cursor-pointer mb-5"
           >
             <FileText className="w-4 h-4 text-white stroke-[2.2]" />
             <span>Browse PDF File</span>

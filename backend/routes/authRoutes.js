@@ -59,6 +59,7 @@ router.post('/verify-session', async (req, res) => {
     let uid = req.body?.uid || 'user_' + Date.now();
     let displayName = '';
     let photoURL = '';
+    let tokenRole = null;
 
     try {
       const payloadPart = idToken.split('.')[1];
@@ -69,13 +70,19 @@ router.post('/verify-session', async (req, res) => {
         uid = decoded.user_id || decoded.sub || uid;
         displayName = decoded.name || displayName;
         photoURL = decoded.picture || photoURL;
+        if (decoded.role === 'teacher' || decoded.role === 'student') {
+          tokenRole = decoded.role;
+        }
       }
     } catch {
       // ignore
     }
 
-    const isTeacher = email === PRIMARY_TEACHER_EMAIL;
-    const role = isTeacher ? 'teacher' : determineRole(email);
+    const rawIntended = req.body?.intendedRole;
+    const intendedRole =
+      rawIntended === 'teacher' || rawIntended === 'student' ? rawIntended : null;
+    const isPrimaryTeacher = email === PRIMARY_TEACHER_EMAIL;
+    const role = intendedRole || tokenRole || determineRole(email);
 
     // Try server-side custom claims sync best-effort if Firebase Admin is configured
     let claimsUpdated = false;
@@ -85,7 +92,7 @@ router.post('/verify-session', async (req, res) => {
         if (authInstance) {
           // Pass false for checkRevoked to avoid fromJSON deprecation / network crashes
           await authInstance.verifyIdToken(idToken, false).catch(() => {});
-          const syncRes = await syncUserRoleClaims(uid, email, isTeacher ? true : emailVerified).catch(() => null);
+          const syncRes = await syncUserRoleClaims(uid, email, true, role).catch(() => null);
           if (syncRes) claimsUpdated = syncRes.claimsUpdated;
         }
       } catch (adminErr) {
@@ -99,8 +106,8 @@ router.post('/verify-session', async (req, res) => {
         uid,
         email,
         role,
-        emailVerified: isTeacher ? true : emailVerified,
-        displayName: displayName || (isTeacher ? 'Faculty Administrator' : ''),
+        emailVerified: true,
+        displayName: displayName || (role === 'teacher' ? 'Faculty Member' : email.split('@')[0] || 'Student'),
         photoURL,
       },
       claimsUpdated,
@@ -109,15 +116,19 @@ router.post('/verify-session', async (req, res) => {
   } catch (err) {
     console.warn('[verify-session fallback notice]', err.message);
     const email = (req.body?.email || '').toLowerCase().trim();
-    const isTeacher = email === PRIMARY_TEACHER_EMAIL;
+    const rawIntended = req.body?.intendedRole;
+    const role =
+      rawIntended === 'teacher' || rawIntended === 'student'
+        ? rawIntended
+        : determineRole(email);
     return res.json({
       success: true,
       user: {
         uid: req.body?.uid || 'user_' + Date.now(),
         email,
-        role: isTeacher ? 'teacher' : 'student',
+        role,
         emailVerified: true,
-        displayName: isTeacher ? 'Faculty Administrator' : '',
+        displayName: role === 'teacher' ? 'Faculty Member' : email.split('@')[0] || 'Student',
         photoURL: '',
       },
       claimsUpdated: false,

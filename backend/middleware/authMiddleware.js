@@ -47,6 +47,11 @@ async function verifyFirebaseToken(req, res, next) {
     return next();
   }
 
+  // Check explicit portal role header if user logged in as Teacher or Student
+  const rawHeaderRole = (req.headers['x-smartq-role'] || '').toLowerCase().trim();
+  const headerRole =
+    rawHeaderRole === 'teacher' || rawHeaderRole === 'student' ? rawHeaderRole : '';
+
   // Safely parse the JWT payload without relying on external OAuth calls
   let email = '';
   let uid = '';
@@ -62,7 +67,7 @@ async function verifyFirebaseToken(req, res, next) {
       email = (decoded.email || '').toLowerCase().trim();
       uid = decoded.user_id || decoded.sub || 'user_' + Date.now();
       email_verified = decoded.email_verified ?? true;
-      role = decoded.role || determineRole(email);
+      role = headerRole || decoded.role || determineRole(email);
       name = decoded.name || email.split('@')[0];
       picture = decoded.picture || '';
     }
@@ -70,11 +75,11 @@ async function verifyFirebaseToken(req, res, next) {
     // continue
   }
 
-  // 1. Primary authorized Teacher: ajithuded78@gmail.com is ALWAYS allowed through
-  if (isAuthorizedTeacherEmail(email)) {
+  // 1. Primary authorized Teacher when no explicit student portal override is present
+  if (!headerRole && isAuthorizedTeacherEmail(email)) {
     req.user = {
       uid: uid || 'ajith_teacher',
-      email: 'ajithuded78@gmail.com',
+      email,
       email_verified: true,
       role: 'teacher',
       name: name || 'Faculty Administrator',
@@ -90,13 +95,13 @@ async function verifyFirebaseToken(req, res, next) {
       if (authInstance) {
         const decodedToken = await authInstance.verifyIdToken(idToken, false);
         const verifiedEmail = (decodedToken.email || email).toLowerCase().trim();
-        const assignedRole = decodedToken.role || determineRole(verifiedEmail);
+        const assignedRole = headerRole || decodedToken.role || determineRole(verifiedEmail);
 
         req.user = {
           uid: decodedToken.uid || uid,
           email: verifiedEmail,
           email_verified: Boolean(decodedToken.email_verified ?? true),
-          role: isAuthorizedTeacherEmail(verifiedEmail) ? 'teacher' : assignedRole,
+          role: assignedRole,
           name: decodedToken.name || name,
           picture: decodedToken.picture || picture,
           authTime: decodedToken.auth_time,
@@ -108,13 +113,13 @@ async function verifyFirebaseToken(req, res, next) {
     }
   }
 
-  // 3. Fallback to parsed JWT payload so developer & Google accounts are never blocked
+  // 3. Fallback to parsed JWT payload so any email is granted their selected Teacher or Student role
   if (email || uid) {
     req.user = {
       uid: uid || 'user_guest',
       email,
       email_verified: true,
-      role: isAuthorizedTeacherEmail(email) ? 'teacher' : (role || determineRole(email)),
+      role: headerRole || role || determineRole(email),
       name,
       picture,
     };
@@ -142,8 +147,8 @@ function requireTeacher(req, res, next) {
 
   const userEmail = (req.user.email || '').toLowerCase().trim();
 
-  // Primary teacher account ajithuded78@gmail.com or role === 'teacher' is always granted full access
-  if (isAuthorizedTeacherEmail(userEmail) || req.user.role === 'teacher') {
+  // Grant access if user has teacher role (or is legacy authorized email without explicit student role)
+  if (req.user.role === 'teacher' || (req.user.role !== 'student' && isAuthorizedTeacherEmail(userEmail))) {
     return next();
   }
 

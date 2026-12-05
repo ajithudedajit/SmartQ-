@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LayoutGrid, Search, ChevronDown, Menu, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import InstallAppButton from '../pwa/InstallAppButton';
 
 /**
  * SmartQTopbar.jsx
@@ -30,6 +31,9 @@ export default function SmartQTopbar({
     questions: 'Review Questions',
     preview: 'Print Preview',
     quizzes: 'MCQ Practice',
+    classroom: 'Classroom & Marks',
+    'teacher-materials': 'Teacher Materials',
+    'student-quizzes': 'Attend Quizzes',
     mapping: 'CO/PO Mapping',
     export: 'Export',
     settings: 'Settings',
@@ -38,30 +42,31 @@ export default function SmartQTopbar({
   const currentTitle = viewTitles[activeView] || 'Overview';
 
   return (
-    <header className="h-[64px] bg-[#090808] border-b border-[rgba(210,170,150,0.12)] flex items-center justify-between px-6 shrink-0 print:hidden select-none z-30">
+    <header className="h-[64px] bg-[#090808] border-b border-[rgba(210,170,150,0.12)] flex items-center justify-between px-3 sm:px-6 shrink-0 print:hidden select-none z-30">
       {/* Left: Mobile Trigger & Workspace Breadcrumb */}
-      <div className="flex items-center gap-3.5">
+      <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
         {/* Mobile Hamburger */}
         {onToggleMobile && (
           <button
             type="button"
             onClick={onToggleMobile}
-            className="md:hidden text-[#B9B0A8] hover:text-white p-1 rounded hover:bg-white/5 transition-colors cursor-pointer"
+            className="md:hidden text-[#B9B0A8] hover:text-white p-1 rounded hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+            aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
 
         {/* 4-square grid icon */}
-        <div className="flex items-center justify-center text-[#F1E7D8]">
+        <div className="hidden xs:flex items-center justify-center text-[#F1E7D8] shrink-0">
           <LayoutGrid className="w-5 h-5 stroke-[1.8]" />
         </div>
 
         {/* Breadcrumb: Workspace / Overview */}
-        <nav className="flex items-center text-sm font-sans">
-          <span className="text-[#F1E7D8] font-medium">Workspace</span>
-          <span className="mx-2 text-[#716B66]">/</span>
-          <span className="text-[#EF3445] font-semibold">{currentTitle}</span>
+        <nav className="flex items-center text-xs sm:text-sm font-sans min-w-0">
+          <span className="text-[#F1E7D8] font-medium hidden sm:inline">Workspace</span>
+          <span className="mx-1.5 sm:mx-2 text-[#716B66] hidden sm:inline">/</span>
+          <span className="text-[#EF3445] font-semibold truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">{currentTitle}</span>
         </nav>
       </div>
 
@@ -80,12 +85,15 @@ export default function SmartQTopbar({
         />
       </div>
 
-      {/* Right: AI Model Status & Profile Avatar */}
-      <div className="flex items-center gap-3.5">
+      {/* Right: Install App, AI Model Status & Profile Avatar */}
+      <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+        <InstallAppButton />
+
         {/* AI Model Connected Pill Badge */}
-        <div className="flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#0A1812]/90 border border-[rgba(25,185,120,0.45)] text-[12px] font-medium text-[#19B978] shadow-[0_0_10px_rgba(25,185,120,0.15)]">
-          <span className="w-2 h-2 rounded-full bg-[#19B978] shadow-[0_0_8px_#19B978] animate-pulse" />
-          <span className="tracking-wide">AI Model Connected</span>
+        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 rounded-full bg-[#0A1812]/90 border border-[rgba(25,185,120,0.45)] text-[11px] sm:text-[12px] font-medium text-[#19B978] shadow-[0_0_10px_rgba(25,185,120,0.15)]">
+          <span className="w-2 h-2 rounded-full bg-[#19B978] shadow-[0_0_8px_#19B978] animate-pulse shrink-0" />
+          <span className="tracking-wide hidden xs:inline">AI Model Connected</span>
+          <span className="tracking-wide xs:hidden">Online</span>
         </div>
 
         {/* Vertical divider */}
