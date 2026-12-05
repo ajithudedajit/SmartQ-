@@ -3,8 +3,24 @@
  * Typed wrappers around the SmartQ Express backend endpoints.
  */
 
-const BASE_URL =
-  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
+export function getApiBaseUrl() {
+  const configured = (import.meta.env.VITE_API_URL || '').trim();
+  if (!configured) return '';
+
+  // Avoid pointing non-localhost browsers (Vercel, Android LAN IP, 127.0.0.1) to localhost:3001
+  if (typeof window !== 'undefined') {
+    const isLocalhostConfigured = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
+    const currentHost = window.location.hostname;
+    const isBrowserOnSameHost = currentHost === 'localhost' || currentHost === '127.0.0.1';
+    if (isLocalhostConfigured && (import.meta.env.PROD || !isBrowserOnSameHost || currentHost !== 'localhost')) {
+      return '';
+    }
+  }
+
+  return configured.replace(/\/$/, '');
+}
+
+const BASE_URL = getApiBaseUrl();
 
 let authTokenProvider = null;
 
@@ -67,6 +83,22 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
 
   let response;
   try {
+    // Quick pre-flight check so large PDFs don't hit serverless upload limits when Python isn't present
+    try {
+      const hRes = await fetch(`${BASE_URL}/api/health`, { signal: AbortSignal.timeout(2500) });
+      if (hRes.ok) {
+        const hJson = await hRes.json();
+        if (hJson && hJson.pythonAvailable === false) {
+          const err = new Error('Server-side Python extraction is unavailable in this environment.');
+          err.fallbackToBrowser = true;
+          throw err;
+        }
+      }
+    } catch (preErr) {
+      if (preErr?.fallbackToBrowser) throw preErr;
+      // Ignore preflight timeout/network error; main fetch below handles connection reporting cleanly
+    }
+
     response = await fetch(`${BASE_URL}/api/extract`, {
       method: 'POST',
       headers: {
@@ -77,16 +109,18 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
       signal,
     });
   } catch (err) {
-    if (err.name === 'AbortError') throw err;
-    throw new Error(
+    if (err.name === 'AbortError' || err.fallbackToBrowser) throw err;
+    const netErr = new Error(
       'Cannot reach the extraction server. Make sure the backend is running on port 3001.',
       { cause: err }
     );
+    netErr.fallbackToBrowser = true;
+    throw netErr;
   }
 
   if (!response.ok) {
     let errorMsg = `Server error (HTTP ${response.status})`;
-    let fallbackToBrowser = response.status === 501;
+    let fallbackToBrowser = [413, 500, 501, 502, 503, 504].includes(response.status);
     try {
       const errJson = await response.json();
       if (errJson?.error) errorMsg = errJson.error;
@@ -107,46 +141,67 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
     let buffer = '';
     let finalResult = null;
 
+    const processSsePart = (part) => {
+      const lines = part.split(/\r?\n/);
+      let event = 'message';
+      let dataStr = '';
+
+      for (const line of lines) {
+        if (line.startsWith('event: ')) {
+          event = line.slice(7).trim();
+        } else if (line.startsWith('data: ')) {
+          dataStr = line.slice(6).trim();
+        }
+      }
+
+      if (!dataStr) return;
+
+      let parsed;
+      try {
+        parsed = JSON.parse(dataStr);
+      } catch (parseErr) {
+        if (event === 'result') {
+          const e = new Error('Received incomplete extraction result from server.');
+          e.cause = parseErr;
+          e.fallbackToBrowser = true;
+          throw e;
+        }
+        return;
+      }
+
+      if (event === 'progress') {
+        if (onProgress) onProgress(parsed.percent ?? 50, parsed.message ?? 'Processing...');
+      } else if (event === 'result') {
+        finalResult = parsed;
+      } else if (event === 'error') {
+        const err = new Error(parsed.error || 'Server-side extraction failed.');
+        if (parsed.fallbackToBrowser) err.fallbackToBrowser = true;
+        throw err;
+      }
+    };
+
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
-
-      buffer += decoder.decode(value, { stream: true });
-      const parts = buffer.split('\n\n');
-      buffer = parts.pop();
-
-      for (const part of parts) {
-        const lines = part.split('\n');
-        let event = 'message';
-        let dataStr = '';
-
-        for (const line of lines) {
-          if (line.startsWith('event: ')) {
-            event = line.slice(7).trim();
-          } else if (line.startsWith('data: ')) {
-            dataStr = line.slice(6).trim();
-          }
+      if (value) {
+        buffer += decoder.decode(value, { stream: !done });
+        const parts = buffer.split(/\r?\n\r?\n/);
+        buffer = parts.pop() || '';
+        for (const part of parts) {
+          if (part.trim()) processSsePart(part);
         }
-
-        if (!dataStr) continue;
-
-        try {
-          const parsed = JSON.parse(dataStr);
-          if (event === 'progress') {
-            if (onProgress) onProgress(parsed.percent ?? 50, parsed.message ?? 'Processing...');
-          } else if (event === 'result') {
-            finalResult = parsed;
-          } else if (event === 'error') {
-            throw new Error(parsed.error || 'Server-side extraction failed.');
-          }
-        } catch (e) {
-          if (event === 'error') throw e;
+      }
+      if (done) {
+        if (buffer.trim()) {
+          processSsePart(buffer);
         }
+        break;
       }
     }
 
     if (finalResult) return finalResult;
-    throw new Error('Extraction stream ended without returning a result.');
+    const streamErr = new Error('Extraction stream ended without returning a result.');
+    streamErr.fallbackToBrowser = true;
+    throw streamErr;
   }
 
   // Fallback if server returned plain JSON
@@ -192,10 +247,18 @@ export async function fetchPatterns() {
  */
 export async function normalizeModules(pages, manualOverrides = null, filename = '') {
   const authHeaders = await getAuthHeaders();
+  // Strip heavy base64 image dataUrls when sending pages for text/module normalization
+  const lightweightPages = Array.isArray(pages)
+    ? pages.map((p) => {
+        const copy = { ...p };
+        delete copy.images;
+        return copy;
+      })
+    : pages;
   const res = await fetch(`${BASE_URL}/api/modules/normalize`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders },
-    body: JSON.stringify({ pages, manualOverrides, filename }),
+    body: JSON.stringify({ pages: lightweightPages, manualOverrides, filename }),
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to normalize notes into modules');

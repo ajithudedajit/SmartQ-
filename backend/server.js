@@ -121,7 +121,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '50mb' }));
 
 // ---------------------------------------------------------------------------
 // Authentication & Role-Based Routes
@@ -281,12 +281,20 @@ function runPythonExtractor(pdfPath, options = {}, onProgress = null) {
 // ---------------------------------------------------------------------------
 
 app.get('/api/health', (_req, res) => {
+  const pythonScriptExists = fs.existsSync(PYTHON_SCRIPT);
+  const isVercel = Boolean(process.env.VERCEL);
+  const pythonAvailable = pythonScriptExists && (!isVercel || Boolean(process.env.PYTHON_BIN));
+
   res.json({
     ok: true,
-    message: 'SmartQ backend is running with lossless indexing and Groq AI.',
+    message: pythonAvailable
+      ? 'SmartQ backend is running with PyMuPDF, RapidOCR, lossless indexing, and Groq AI.'
+      : 'SmartQ backend is running in serverless mode (Groq AI & Classroom active; browser PDF extractor active).',
     groqConfigured: groqService.isConfigured(),
     groqModel: groqService.getModel(),
-    pythonScript: fs.existsSync(PYTHON_SCRIPT) ? 'found' : 'MISSING',
+    pythonScript: pythonScriptExists ? 'found' : 'MISSING',
+    pythonAvailable,
+    serverless: isVercel,
     pythonBin: PYTHON_BIN,
     timestamp: new Date().toISOString(),
   });
@@ -358,12 +366,14 @@ app.post('/api/extract', extractLimiter, upload.single('pdf'), async (req, res) 
   }
 
   // On Vercel Node serverless runtime without Python/PyMuPDF, signal browser PDF extractor fallback cleanly
-  if (process.env.VERCEL && !process.env.PYTHON_BIN) {
+  const isPythonMissing =
+    (process.env.VERCEL && !process.env.PYTHON_BIN) || !fs.existsSync(PYTHON_SCRIPT);
+  if (isPythonMissing) {
     cleanup();
     return res.status(501).json({
       error: 'PYTHON_UNAVAILABLE',
       fallbackToBrowser: true,
-      message: 'Server-side Python extraction is not available in serverless environment. Switching to browser PDF extractor.',
+      message: 'Server-side Python extraction is not available in this environment. Switching to browser PDF extractor.',
     });
   }
 
@@ -391,7 +401,9 @@ app.post('/api/extract', extractLimiter, upload.single('pdf'), async (req, res) 
     res.flushHeaders?.();
 
     const sendEvent = (event, data) => {
-      res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      if (!res.writableEnded && !res.destroyed) {
+        res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      }
     };
 
     try {
@@ -400,12 +412,12 @@ app.post('/api/extract', extractLimiter, upload.single('pdf'), async (req, res) 
       });
       cleanup();
       sendEvent('result', result);
-      res.end();
+      if (!res.writableEnded) res.end();
     } catch (err) {
       cleanup();
       console.error('[extract error]', err.message);
-      sendEvent('error', { error: err.message });
-      res.end();
+      sendEvent('error', { error: err.message, fallbackToBrowser: true });
+      if (!res.writableEnded) res.end();
     }
   } else {
     try {
@@ -415,7 +427,7 @@ app.post('/api/extract', extractLimiter, upload.single('pdf'), async (req, res) 
     } catch (err) {
       cleanup();
       console.error('[extract error]', err.message);
-      return res.status(500).json({ error: err.message });
+      return res.status(500).json({ error: err.message, fallbackToBrowser: true });
     }
   }
 });
@@ -816,6 +828,13 @@ app.use((err, _req, res, _next) => {
 // Start Server (local / standalone) & Export App (Vercel serverless)
 // ---------------------------------------------------------------------------
 if (require.main === module) {
+  process.on('uncaughtException', (err) => {
+    console.error('[SmartQ uncaughtException]', err?.stack || err?.message || err);
+  });
+  process.on('unhandledRejection', (reason) => {
+    console.error('[SmartQ unhandledRejection]', reason);
+  });
+
   app.listen(PORT, () => {
     console.log(`SmartQ backend running on http://localhost:${PORT}`);
     console.log(`Python binary: ${PYTHON_BIN}`);

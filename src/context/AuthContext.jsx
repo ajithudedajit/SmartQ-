@@ -26,7 +26,7 @@ import {
   onIdTokenChanged,
 } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
-import { setAuthTokenProvider } from '../lib/apiClient';
+import { setAuthTokenProvider, getApiBaseUrl } from '../lib/apiClient';
 
 const AuthContext = createContext(null);
 
@@ -129,8 +129,7 @@ export function AuthProvider({ children }) {
 
     try {
       const idToken = await firebaseUser.getIdToken();
-      const apiUrl =
-        import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3001');
+      const apiUrl = getApiBaseUrl();
 
       const res = await fetch(`${apiUrl}/api/auth/verify-session`, {
         method: 'POST',
