@@ -3,7 +3,7 @@
  * Provides offline shell loading, static asset caching, and safe versioned updates.
  */
 
-const CACHE_NAME = 'smartq-pwa-v1';
+const CACHE_NAME = 'smartq-pwa-v2';
 
 const APP_SHELL_URLS = [
   '/',

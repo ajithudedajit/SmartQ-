@@ -207,6 +207,7 @@ function runPythonExtractor(pdfPath, options = {}, onProgress = null) {
       reject(new Error('Python extractor timed out after 5 minutes.'));
     }, TIMEOUT_MS);
 
+    child.stdin.on('error', () => {});
     child.stdin.write(payload);
     child.stdin.end();
 

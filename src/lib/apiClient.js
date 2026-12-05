@@ -7,12 +7,10 @@ export function getApiBaseUrl() {
   const configured = (import.meta.env.VITE_API_URL || '').trim();
   if (!configured) return '';
 
-  // Avoid pointing non-localhost browsers (Vercel, Android LAN IP, 127.0.0.1) to localhost:3001
+  // Use same-origin Vite proxy in dev and Vercel rewrite in prod when configured URL points to local host
   if (typeof window !== 'undefined') {
     const isLocalhostConfigured = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configured);
-    const currentHost = window.location.hostname;
-    const isBrowserOnSameHost = currentHost === 'localhost' || currentHost === '127.0.0.1';
-    if (isLocalhostConfigured && (import.meta.env.PROD || !isBrowserOnSameHost || currentHost !== 'localhost')) {
+    if (isLocalhostConfigured) {
       return '';
     }
   }

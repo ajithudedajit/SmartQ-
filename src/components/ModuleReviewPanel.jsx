@@ -24,6 +24,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { uploadAndExtract, addOrUpdateModuleNotes, removeModuleNotes, updateTaughtPortions } from '../lib/apiClient';
+import { extractPdfBrowser } from '../lib/browserExtractor';
 
 export default function ModuleReviewPanel({
   normalizedDoc,
@@ -88,7 +89,16 @@ export default function ModuleReviewPanel({
 
     setUploadingMod(modNum);
     try {
-      const extraction = await uploadAndExtract(file, () => {}, { max_pages: null, skip_ocr: false });
+      let extraction = null;
+      try {
+        extraction = await uploadAndExtract(file, () => {}, { max_pages: null, skip_ocr: false });
+      } catch (extractErr) {
+        if (extractErr.fallbackToBrowser || String(extractErr.message).includes('PYTHON_UNAVAILABLE')) {
+          extraction = await extractPdfBrowser(file);
+        } else {
+          throw extractErr;
+        }
+      }
       if (!extraction?.pages) throw new Error('Extraction failed to return pages.');
 
       const totalWords = extraction.pages.reduce((acc, p) => acc + (p.wordCount || 0), 0);
