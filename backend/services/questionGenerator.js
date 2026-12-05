@@ -14,7 +14,7 @@
 
 'use strict';
 
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 const patternService = require('./patternService');
 const duplicateService = require('./duplicateService');
 const validationService = require('./validationService');

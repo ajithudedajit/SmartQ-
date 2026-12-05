@@ -7,7 +7,7 @@
 'use strict';
 
 const assert = require('assert');
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID: uuidv4 } = require('crypto');
 
 const { aggregatePagesToModules, addOrUpdateModule, filterModuleByTaughtPortions } = require('./services/moduleAggregator');
 const { buildLosslessIndex, invalidateCache } = require('./services/losslessIndexService');

@@ -13,7 +13,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const { v4: uuidv4 } = require('uuid');
+const uuidv4 = crypto.randomUUID;
 
 // In-memory cache for indexed documents keyed by SHA-256 content hash
 const indexCache = new Map();
