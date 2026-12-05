@@ -4,11 +4,11 @@
  * Used for instant preview and as a comparison signal against the backend.
  */
 
-import * as pdfjsLib from 'pdfjs-dist';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
-// Use direct URL for bundled worker
+// Use direct URL for legacy bundled worker (includes polyfills for mobile/Android browsers)
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-  'pdfjs-dist/build/pdf.worker.min.mjs',
+  'pdfjs-dist/legacy/build/pdf.worker.min.mjs',
   import.meta.url
 ).toString();
 
