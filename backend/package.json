@@ -13,10 +13,11 @@
     "dotenv": "^18.0.8",
     "express": "*",
     "express-rate-limit": "*",
-    "firebase-admin": "^14.5.1",
+    "firebase-admin": "^13.10.0",
     "groq-sdk": "^1.6.0",
     "helmet": "*",
     "multer": "*",
+    "smartq-mini-project": "file:..",
     "uuid": "*"
   }
 }

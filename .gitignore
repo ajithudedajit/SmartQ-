@@ -30,3 +30,4 @@ serviceAccountKey.json
 *.sw?
 
 .vercel
+.env*
