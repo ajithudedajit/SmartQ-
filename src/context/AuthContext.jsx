@@ -14,7 +14,7 @@
  * - Email verification tracking
  */
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -227,7 +227,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
       setAuthError(friendlyMsg);
-      throw new Error(friendlyMsg);
+      throw new Error(friendlyMsg, { cause: err });
     }
   };
 
@@ -271,7 +271,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
       setAuthError(friendlyMsg);
-      throw new Error(friendlyMsg);
+      throw new Error(friendlyMsg, { cause: err });
     }
   };
 
@@ -299,7 +299,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
       setAuthError(friendlyMsg);
-      throw new Error(friendlyMsg);
+      throw new Error(friendlyMsg, { cause: err });
     }
   };
 
@@ -322,7 +322,7 @@ export function AuthProvider({ children }) {
     } catch (err) {
       const friendlyMsg = normalizeAuthError(err);
       setAuthError(friendlyMsg);
-      throw new Error(friendlyMsg);
+      throw new Error(friendlyMsg, { cause: err });
     }
   };
 
@@ -397,6 +397,7 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- This hook reads the provider context.
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

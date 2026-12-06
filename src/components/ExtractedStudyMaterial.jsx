@@ -69,6 +69,7 @@ const ACADEMIC_TERMS = [
 
 export default function ExtractedStudyMaterial({
   result,
+  normalizationNotice,
   normalizedDoc,
   currentPage,
   onPageChange,
@@ -78,7 +79,7 @@ export default function ExtractedStudyMaterial({
   uploadingModuleNum,
   userRole = 'teacher',
 }) {
-  const [selectedModuleNum, setSelectedModuleNum] = useState(1);
+  const [moduleChoice, setSelectedModuleNum] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [highlightKeyTerms, setHighlightKeyTerms] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -89,6 +90,7 @@ export default function ExtractedStudyMaterial({
   const availableModules = normalizedDoc?.availableModules || [1];
   const missingModules = normalizedDoc?.missingModules || [2, 3, 4, 5];
   const modulesList = normalizedDoc?.modules || [];
+  const selectedModuleNum = moduleChoice ?? availableModules[0] ?? 1;
 
   const isSelectedModuleAvailable = availableModules.includes(selectedModuleNum);
 
@@ -102,8 +104,20 @@ export default function ExtractedStudyMaterial({
   const safePageNum = Math.min(Math.max(1, currentPage), Math.max(1, totalPages));
   const currPageObj = activePages[safePageNum - 1] || activePages[0] || null;
   const pageText = currPageObj?.text || '';
+  const unreadablePages = result?.pages?.filter(page => page.status === 'scanned_no_ocr' || page.status === 'error') ?? [];
+  const pageComparison = result?.comparison?.find(page => page.pageNumber === currPageObj?.pageNumber);
+  const differingPages = result?.comparison?.filter(page => !page.matchingText).length;
 
   const sanitizedTopics = sanitizeTopics(currentModData?.topics || []);
+
+  function selectModule(moduleNumber) {
+    setSelectedModuleNum(moduleNumber);
+    setIsEditing(false);
+    const module = modulesList.find(item => item.moduleNumber === moduleNumber);
+    const entryPage = (module?.sourcePages || module?.pageNumbers || [])[0];
+    const pageIndex = result?.pages?.findIndex(page => page.pageNumber === entryPage) ?? -1;
+    onPageChange?.(module?.rawPages || pageIndex === -1 ? 1 : pageIndex + 1);
+  }
 
   function startEdit() {
     setEditText(pageText);
@@ -111,9 +125,7 @@ export default function ExtractedStudyMaterial({
   }
 
   function saveEdit() {
-    if (onTextChange) {
-      onTextChange(currentPage, editText);
-    }
+    if (currPageObj) onTextChange?.(currPageObj.pageNumber, editText, currentModData?.rawPages ? selectedModuleNum : undefined);
     setIsEditing(false);
   }
 
@@ -133,7 +145,7 @@ export default function ExtractedStudyMaterial({
     // Check search query highlight
     if (searchQuery.trim().length > 1) {
       const q = searchQuery.trim();
-      const parts = para.split(new RegExp(`(${q})`, 'gi'));
+      const parts = para.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'));
       contentNode = parts.map((part, i) =>
         part.toLowerCase() === q.toLowerCase() ? (
           <mark
@@ -176,6 +188,19 @@ export default function ExtractedStudyMaterial({
 
   return (
     <div className="w-full min-h-full bg-[#090808] text-white px-3.5 sm:px-6 lg:px-8 py-4 lg:py-6 max-w-[1600px] mx-auto space-y-5 sm:space-y-6 select-none font-sans">
+      {(result?.extractionNotice || normalizationNotice || unreadablePages.length > 0) && (
+        <div role="status" className="rounded-xl border border-amber-800 p-3 text-sm text-amber-100">
+          {result?.extractionNotice && <p>{result.extractionNotice}</p>}
+          {normalizationNotice && <p>{normalizationNotice}</p>}
+          {unreadablePages.length > 0 && <p>{unreadablePages.length} page(s) could not be read. Check those pages before generating.</p>}
+        </div>
+      )}
+      {result?.comparison && (
+        <section aria-label="Extraction comparison" className="rounded-xl border border-white/15 p-3 text-sm text-zinc-200">
+          <p>{differingPages} of {result.comparison.length} page(s) differ between Python and browser extraction.</p>
+          {pageComparison && <p>Page {pageComparison.pageNumber} words: Python {pageComparison.backendWords}, browser {pageComparison.browserWords ?? 'unavailable'}.</p>}
+        </section>
+      )}
       {/* 1. Header Banner & Action Button */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#170D0E] via-[#120B0C] to-[#0D0708] border border-[rgba(210,170,150,0.18)] p-4 sm:p-7 shadow-[0_12px_36px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Ambient red radial lighting */}
@@ -219,7 +244,7 @@ export default function ExtractedStudyMaterial({
               <button
                 key={modNum}
                 type="button"
-                onClick={() => setSelectedModuleNum(modNum)}
+                onClick={() => selectModule(modNum)}
                 className={`text-xs px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl font-medium transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
                   isSelected
                     ? 'bg-gradient-to-r from-[#7E1523] via-[#4D0E16] to-[#29080D] border border-[rgba(239,52,69,0.7)] shadow-[0_0_14px_rgba(201,31,50,0.4),inset_0_1px_1px_rgba(255,255,255,0.2)] text-white font-semibold'
@@ -369,7 +394,7 @@ export default function ExtractedStudyMaterial({
                 {availableModules.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setSelectedModuleNum(availableModules[0])}
+                    onClick={() => selectModule(availableModules[0])}
                     className="px-4 py-3 rounded-xl bg-[#1A1112] hover:bg-[#221316] border border-[rgba(210,170,150,0.22)] text-xs text-[#F1E7D8] font-medium transition-all cursor-pointer"
                   >
                     <span>Return to Module {availableModules[0]} Notes</span>

@@ -31,6 +31,7 @@ import {
   publishQuizToStudents,
 } from '../../lib/apiClient';
 import ClassroomShareModal from './ClassroomShareModal';
+import ClassroomInviteCode from './ClassroomInviteCode';
 import QuestionPaperPreviewSheet from '../QuestionPaperPreviewSheet';
 
 function formatDuration(sec) {
@@ -64,6 +65,7 @@ export default function TeacherClassroomView({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [overview, setOverview] = useState({
+    classroom: null,
     sharedNotes: [],
     sharedPapers: [],
     quizzes: [],
@@ -100,6 +102,7 @@ export default function TeacherClassroomView({
 
   const applyOverviewData = useCallback((data) => {
     setOverview({
+      classroom: data.classroom ?? null,
       sharedNotes: data.sharedNotes || [],
       sharedPapers: data.sharedPapers || [],
       quizzes: data.quizzes || [],
@@ -314,6 +317,12 @@ export default function TeacherClassroomView({
           <p className="text-xs sm:text-[13px] text-[#B9B0A8] max-w-2xl leading-relaxed">
             Manage study notes &amp; question papers sent to students, conduct live MCQ quizzes, and inspect student marks in real time.
           </p>
+          {overview.classroom?.inviteCode && (
+            <div className="space-y-2 rounded-xl border border-white/15 p-3">
+              <ClassroomInviteCode code={overview.classroom.inviteCode} />
+              <p className="text-xs text-[#B9B0A8]">{overview.classroom.memberCount} enrolled</p>
+            </div>
+          )}
         </div>
 
         <div className="relative z-10 flex flex-wrap items-center gap-2.5">
@@ -690,8 +699,7 @@ export default function TeacherClassroomView({
                         Waiting for Student Submissions
                       </div>
                       <p className="text-xs text-[#B9B0A8] max-w-md mx-auto">
-                        Students can attend this quiz from their Student Portal under &quot;Attend Quizzes&quot; (Code:{' '}
-                        <strong className="text-[#EF3445] font-mono">{selectedQuiz.quizCode}</strong>). Their marks will appear here automatically.
+                        Students who have joined your classroom can open this quiz under Attend Quizzes. Their marks will appear here.
                       </p>
                     </div>
                   ) : (

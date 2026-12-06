@@ -1,4 +1,3 @@
-import React from 'react';
 import { Layers, MoreVertical, ChevronDown, Folder, Check, ArrowRight, BookOpen } from 'lucide-react';
 
 /**

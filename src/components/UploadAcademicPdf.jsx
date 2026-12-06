@@ -1,4 +1,3 @@
-import React from 'react';
 import UploadPDFHero from './upload/UploadPDFHero';
 import PDFUploadZone from './upload/PDFUploadZone';
 import ExtractionEngineParameters from './upload/ExtractionEngineParameters';
@@ -60,6 +59,16 @@ export default function UploadAcademicPdf({
 
         {/* Right Column (Approx 33-36% width = 4 cols): Extraction Engine Parameters */}
         <div className="lg:col-span-4">
+          {extractionMode !== 'browser' && (backendStatus === 'offline' || backendStatus === 'browser') && (
+            <p role="status" className="mb-3 rounded-xl border border-amber-800 p-3 text-xs text-amber-100">
+              Python OCR is unavailable. Browser extraction can read embedded text only.
+            </p>
+          )}
+          {extractionMode !== 'browser' && backendStatus === 'text-only' && (
+            <p role="status" className="mb-3 rounded-xl border border-amber-800 p-3 text-xs text-amber-100">
+              Python can extract embedded text, but scan OCR is unavailable.
+            </p>
+          )}
           <ExtractionEngineParameters
             file={file}
             extracting={extracting}

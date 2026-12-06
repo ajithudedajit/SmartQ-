@@ -36,6 +36,12 @@ console.log('===============================================================');
 const createdIds = { notes: [], papers: [], quizzes: [] };
 
 try {
+  const otherTeacher = { uid: 'other_teacher', role: 'teacher' };
+  const unregisteredStudent = { uid: 'student_002', email: 'other@college.edu', role: 'student' };
+  const overviewBefore = classroomService.getTeacherOverview(teacherUser.uid);
+  const code = overviewBefore.classroom.inviteCode;
+  classroomService.joinClassroom(studentUser, code);
+  assert.throws(() => classroomService.joinClassroom(unregisteredStudent, 'invalid'), /invite code/i);
   // [TEST 1] Share Generated Notes
   const sharedNote = classroomService.shareNotes(teacherUser, {
     title: 'Module 1 TCP/IP Study Notes',
@@ -54,6 +60,8 @@ try {
   createdIds.notes.push(sharedNote.id);
   assert.strictEqual(sharedNote.topicsCount, 1);
 
+  assert.ok(!classroomService.getStudentFeed(unregisteredStudent).sharedNotes.some(n => n.id === sharedNote.id));
+  assert.equal(classroomService.deleteSharedNotes(sharedNote.id, otherTeacher.uid), false);
   const feed1 = classroomService.getStudentFeed(studentUser);
   assert.ok(feed1.sharedNotes.some((n) => n.id === sharedNote.id), 'Shared notes must appear in student feed');
   console.log('[TEST 1] Share Notes -> Student Feed: PASS');
@@ -110,22 +118,31 @@ try {
   const feedBefore = classroomService.getStudentFeed(studentUser);
   const studentQuiz = feedBefore.quizzes.find((q) => q.id === quiz.id);
   assert.ok(studentQuiz, 'Quiz must be visible in student feed');
-  assert.strictEqual(studentQuiz.mcqs[0].correctAnswer, undefined, 'Answer key must be stripped before submission');
+  assert.equal(studentQuiz.mcqs.length, 0, 'Questions stay hidden before starting');
+  assert.throws(() => classroomService.startQuizAttempt(unregisteredStudent, quiz.id), /not found/i);
+  const attempt = classroomService.startQuizAttempt(studentUser, quiz.id);
+  assert.equal(attempt.deadline - attempt.startedAt, 600_000);
+  assert.equal(classroomService.startQuizAttempt(studentUser, quiz.id).id, attempt.id);
+  assert.strictEqual(attempt.questions[0].correctAnswer, undefined, 'Answer key must be stripped before submission');
+  assert.equal(classroomService.updateQuiz(quiz.id, { status: 'closed' }, otherTeacher.uid), null);
+  assert.equal(classroomService.getQuizSubmissions(quiz.id, otherTeacher.uid), null);
   console.log('[TEST 3] Quiz creation & pre-submission answer protection: PASS');
 
   // [TEST 4] Student Attends Quiz -> Graded Marks Shown in Teacher Panel
   const submission = classroomService.submitQuizAttempt(studentUser, quiz.id, {
     answers: { 0: 'B', 1: 'A' }, // 1 correct (2 marks), 1 wrong -> 2/4 = 50%
+    attemptId: attempt.id,
     timeTakenSeconds: 45,
     studentName: 'Rahul Sharma',
   });
 
+  assert.ok(submission.timeTakenSeconds < 45, 'The server ignores client-reported duration');
   assert.strictEqual(submission.correctCount, 1);
   assert.strictEqual(submission.score, 2);
   assert.strictEqual(submission.totalMarks, 4);
   assert.strictEqual(submission.percentage, 50);
 
-  const overview = classroomService.getTeacherOverview();
+  const overview = classroomService.getTeacherOverview(teacherUser.uid);
   const teacherQuiz = overview.quizzes.find((q) => q.id === quiz.id);
   assert.ok(teacherQuiz, 'Quiz must appear in teacher overview');
   assert.strictEqual(teacherQuiz.submissions.length, 1);
@@ -143,7 +160,19 @@ try {
     /already submitted/i
   );
 
-  classroomService.updateQuiz(quiz.id, { status: 'closed' });
+  const now = Date.now;
+  classroomService.joinClassroom(unregisteredStudent, code);
+  try {
+    const timedAttempt = classroomService.startQuizAttempt(unregisteredStudent, quiz.id);
+    Date.now = () => timedAttempt.deadline + 5_001;
+    assert.throws(() => classroomService.submitQuizAttempt(unregisteredStudent, quiz.id, {
+      attemptId: timedAttempt.id,
+      answers: { 0: 'B' },
+    }), /time limit/i);
+  } finally {
+    Date.now = now;
+  }
+  classroomService.updateQuiz(quiz.id, { status: 'closed' }, teacherUser.uid);
   assert.throws(
     () =>
       classroomService.submitQuizAttempt(
@@ -181,7 +210,7 @@ try {
   console.log('===============================================================');
 } finally {
   // Clean up test records from store
-  createdIds.notes.forEach((id) => classroomService.deleteSharedNotes(id));
-  createdIds.papers.forEach((id) => classroomService.deleteSharedPaper(id));
-  createdIds.quizzes.forEach((id) => classroomService.deleteQuiz(id));
+  createdIds.notes.forEach((id) => classroomService.deleteSharedNotes(id, teacherUser.uid));
+  createdIds.papers.forEach((id) => classroomService.deleteSharedPaper(id, teacherUser.uid));
+  createdIds.quizzes.forEach((id) => classroomService.deleteQuiz(id, teacherUser.uid));
 }

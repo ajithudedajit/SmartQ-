@@ -1,92 +1,68 @@
-# SmartQ Mini Project
+# SmartQ
 
-High-accuracy PDF text extraction engine — React + Vite frontend, Node.js/Express backend, PyMuPDF + PaddleOCR Python service.
+SmartQ turns academic PDFs into VTU-style assessments, MCQ quizzes, and study notes. Teachers share material in their classrooms, and students join with an invite code.
 
-## Quick Start
+## Run locally
 
-### 1. Frontend (React + Vite)
-```bash
-# From project root
-npm install
+Use Node.js 24 LTS (24.12 or newer) and Python 3.12. Install JavaScript dependencies from the project root.
+
+```sh
+npm ci
+python -m venv backend/venv
+```
+
+Install the PDF and OCR dependencies with the virtual environment's interpreter.
+
+```powershell
+.\backend\venv\Scripts\python.exe -m pip install -r backend/python/requirements.txt
+```
+
+```sh
+# macOS or Linux
+backend/venv/bin/python -m pip install -r backend/python/requirements.txt
+```
+
+Set the Firebase client values in the root `.env` using [.env.example](.env.example). Configure the Groq and Firebase Admin values in `backend/.env` using [backend/.env.example](backend/.env.example). The server accepts `PYTHON_BIN` for a custom interpreter.
+
+```sh
 npm run dev
-# Opens on http://localhost:5173
 ```
 
-### 2. Backend (Express)
-```bash
-# In a separate terminal
-cd backend
-node server.js
-# Runs on http://localhost:3001
+The launcher starts Vite on port 5173 and Express on port 3001. The app uses the local same-origin API proxy. SQLite keeps classroom records, student activity, and learning progress in `backend/data/smartq.sqlite`. A standalone server can use a mounted persistent directory via `SMARTQ_DATA_DIR`.
+
+## PDF extraction
+
+| Mode | Behavior |
+| --- | --- |
+| Python | PyMuPDF extracts embedded text. RapidOCR handles scanned pages when OCR is enabled. |
+| Browser | PDF.js reads embedded text without uploading the PDF. The module normalization step sends extracted text to the API. |
+| Compare | Runs both extractors on the selected page range. Study Material displays the pages with different text and the word counts for the current page. |
+
+If the Python service is unavailable, the Study Material view identifies the browser fallback and flags unreadable pages. For hosted OCR, run `npm run dev:backend` on a persistent host with Python and the OCR dependencies, then configure its HTTPS origin as `VITE_OCR_API_URL` in the frontend build. Use `VITE_API_URL` instead when the standalone host should serve the entire API, including large assessment requests.
+
+## Classroom and deployment
+
+1. Open the teacher classroom and share its invite code with your students.
+2. Students enter the code in the materials or quiz view. Existing material belongs to the teacher who originally shared it.
+3. A quiz timer begins when the server starts the student's attempt. Refreshing or reopening a timed attempt keeps its original deadline.
+
+Vercel uses Firestore for persistent records. Enable a Firestore database in the Firebase project used by Firebase Admin, and give the server account access to it. The browser accesses classroom data through the Express API. Set `SMARTQ_STORAGE_COLLECTION` to use a dedicated collection for a deployment, and use `SMARTQ_STORAGE=firestore` to select Firestore on a standalone host.
+
+For an existing checkout, place the historical `classroom_store.json`, `student_records.json`, and `simple_notes_learning_store.json` in `backend/data/legacy/`. Local SQLite reads those files when a workspace has no stored record. To import them into Firestore before opening the new deployment, run the following with the intended Firebase Admin credentials. The importer skips workspaces that already exist.
+
+```sh
+node backend/scripts/migrateStorage.js backend/data/legacy
 ```
 
-### 3. Python extraction service
-The backend calls `backend/python/extractor.py` automatically.  
-The venv at `backend/venv/` is pre-created. Activate it and install deps:
+The legacy login and role assignment behavior remains in this project. Classroom ownership and enrollment rely on the identity that behavior supplies.
 
-```bash
-cd backend
-# Windows
-.\venv\Scripts\activate
-pip install -r python/requirements.txt
+## Verify
+
+```sh
+npm run lint
+npm test
+npm test -- --python
+npm run build
 ```
 
-> **PaddleOCR note:** PaddleOCR requires `paddlepaddle` (CPU build) which is a large download (~500 MB).  
-> Install it separately if you need OCR for scanned PDFs:
-> ```bash
-> pip install paddlepaddle paddleocr
-> ```
-> The app works without it — scanned pages will be flagged but not OCR'd.
-
-### 4. Configure Python binary (if needed)
-Edit `backend/server.js` line: `const PYTHON_BIN = ...` or set env var `PYTHON_BIN=.\venv\Scripts\python.exe`
-
----
-
-## Running Tests
-```bash
-cd backend
-.\venv\Scripts\python.exe python/test_extractor.py
-```
-
----
-
-## Architecture
-
-```
-SmartQ-Mini-Project/
-├── src/                      # React frontend (Vite)
-│   ├── App.jsx               # Main orchestrator
-│   ├── components/
-│   │   ├── UploadZone.jsx    # Drag-and-drop upload
-│   │   ├── FileInfo.jsx      # File metadata bar
-│   │   ├── ExtractionPanel.jsx # Mode selector, status
-│   │   ├── PageViewer.jsx    # Side-by-side preview + text
-│   │   └── ExportBar.jsx     # TXT / JSON download
-│   └── lib/
-│       ├── browserExtractor.js  # PDF.js extraction
-│       ├── apiClient.js         # Backend API calls
-│       └── exportUtils.js       # Download + WER/CER
-├── backend/
-│   ├── server.js             # Express API
-│   ├── python/
-│   │   ├── extractor.py      # PyMuPDF + PaddleOCR
-│   │   ├── requirements.txt
-│   │   └── test_extractor.py
-│   └── venv/                 # Isolated Python env
-└── vite.config.js
-```
-
-## Extraction Modes
-| Mode | Description |
-|------|-------------|
-| Browser only | PDF.js in the browser — instant, no server needed |
-| Backend | PyMuPDF embedded text + PaddleOCR for scanned pages |
-| Compare both | Runs both, flags word-count disagreements |
-
-## Known Limitations
-- PaddleOCR must be installed manually (large download).
-- Complex tables are extracted as plain text rows only.
-- Mathematical equations are preserved where embedded; scanned math requires specialized models.
-- OCR confidence is from PaddleOCR's internal scorer — not independently verified.
-- Multi-column detection uses a simple midpoint heuristic; complex layouts may reorder text.
+The test command runs the offline JavaScript suites in a temporary directory. The Python option exercises native and scanned PDFs generated by the suite. Groq tests use mocked responses and synthetic keys. Classroom tests cover ownership, enrollment, quiz timing, duplicate submissions, and persistence across process restarts.

@@ -11,8 +11,7 @@
 
 'use strict';
 
-const path = require('path');
-require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+for (let i = 1; i <= 4; i++) process.env['GROQ_API_KEY_' + i] = 'gsk_offline_test_key_' + i;
 
 const groqService = require('./services/groqService');
 const questionGenerator = require('./services/questionGenerator');
@@ -130,6 +129,9 @@ async function runTestSuite() {
   groqService.resetKeyPoolStats();
   const pool = groqService.getGlobalKeyPool();
   const allKeys = pool.getAllKeys();
+  for (const key of allKeys) {
+    key.client.chat.completions.create = async () => { throw new Error('Unexpected provider call in offline test'); };
+  }
   assert(allKeys.length === 4, `Expected 4 Groq keys in pool, found ${allKeys.length}`);
   
   const status = groqService.getKeyPoolStatus();
@@ -165,7 +167,7 @@ async function runTestSuite() {
       bloomLevel: 'L2',
       courseOutcome: 'CO1',
       programOutcome: 'PO1',
-      evidenceSnippet: 'Data communication system consists of five basic components.',
+      evidenceSnippet: 'Provider returned a sentence that does not occur in the uploaded notes.',
       supportingTopic: 'Components of Data Communication',
       testedTopic: 'Components of Data Communication',
     });
@@ -195,6 +197,14 @@ async function runTestSuite() {
     });
 
     assert(paper.questions.length === 4, `Expected 4 questions, got ${paper.questions.length}`);
+    for (const question of paper.questions) {
+      for (const part of question.parts) {
+        const excerpt = part.sourceEvidence[0].excerpt;
+        const sections = mockDoc.modules.find(module => module.moduleNumber === part.sourceEvidence[0].moduleNumber).sections;
+        assert(excerpt && sections.some(section => section.sourceText.replace(/\s+/g, ' ').includes(excerpt)),
+          'Displayed evidence must be an excerpt from the assigned source module');
+      }
+    }
     
     // Check that calls were made using keys 1, 2, 3, 4
     const usedKeys = Array.from(new Set(keyUsageLog.map(u => u.keyIndex)));

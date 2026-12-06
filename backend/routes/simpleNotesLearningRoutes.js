@@ -131,7 +131,7 @@ router.post('/evaluate-quiz', async (req, res) => {
     });
 
     const uid = getOwnerUid(req);
-    const adaptive = learningStore.recordQuizOutcome(uid, docHash || 'default_doc', {
+    const adaptive = await learningStore.recordQuizOutcome(uid, docHash || 'default_doc', {
       topicId: topicId || 'general',
       topicTitle: topicTitle || '',
       questionId: questionObj.id || '',
@@ -155,11 +155,11 @@ router.post('/evaluate-quiz', async (req, res) => {
 });
 
 // 7. Quick Revision Planner (15m / 30m / 1h / custom)
-router.post('/revision-plan', (req, res) => {
+router.post('/revision-plan', async (req, res) => {
   try {
     const { docHash, topics, notesMap, durationMinutes } = req.body || {};
     const uid = getOwnerUid(req);
-    const state = learningStore.getLearningState(uid, docHash || 'default_doc');
+    const state = await learningStore.getLearningState(uid, docHash || 'default_doc');
     const plan = learningService.buildQuickRevisionPlan({
       topics: Array.isArray(topics) ? topics : [],
       notesMap: notesMap || {},
@@ -174,10 +174,10 @@ router.post('/revision-plan', (req, res) => {
 });
 
 // 8. Get Per-User Learning State (progress, mastery, mistakes, flashcards, notebook)
-router.get('/state/:docHash', (req, res) => {
+router.get('/state/:docHash', async (req, res) => {
   try {
     const uid = getOwnerUid(req);
-    const state = learningStore.getLearningState(uid, req.params.docHash);
+    const state = await learningStore.getLearningState(uid, req.params.docHash);
     return res.json({ success: true, state });
   } catch (err) {
     console.error('[SimpleNotes GET /state error]', err.message);
@@ -186,11 +186,11 @@ router.get('/state/:docHash', (req, res) => {
 });
 
 // 9. Update Progress / Time Spent / Confidence
-router.post('/progress', (req, res) => {
+router.post('/progress', async (req, res) => {
   try {
     const { docHash, topicId, topicTitle, completed, addTimeSec, confidence } = req.body || {};
     const uid = getOwnerUid(req);
-    const state = learningStore.updateProgress(uid, docHash || 'default_doc', {
+    const state = await learningStore.updateProgress(uid, docHash || 'default_doc', {
       topicId,
       topicTitle,
       completed,
@@ -205,11 +205,11 @@ router.post('/progress', (req, res) => {
 });
 
 // 10. Spaced Repetition Flashcard Review (SM-2)
-router.post('/flashcards/review', (req, res) => {
+router.post('/flashcards/review', async (req, res) => {
   try {
     const { docHash, cardId, front, back, topicId, topicTitle, rating, bookmarked } = req.body || {};
     const uid = getOwnerUid(req);
-    const card = learningStore.reviewFlashcard(uid, docHash || 'default_doc', {
+    const card = await learningStore.reviewFlashcard(uid, docHash || 'default_doc', {
       cardId,
       front,
       back,
@@ -218,7 +218,7 @@ router.post('/flashcards/review', (req, res) => {
       rating,
       bookmarked,
     });
-    const state = learningStore.getLearningState(uid, docHash || 'default_doc');
+    const state = await learningStore.getLearningState(uid, docHash || 'default_doc');
     return res.json({ success: true, card, state });
   } catch (err) {
     console.error('[SimpleNotes /flashcards/review error]', err.message);
@@ -227,11 +227,11 @@ router.post('/flashcards/review', (req, res) => {
 });
 
 // 11. Personal Notebook & Bookmarks CRUD (strictly scoped to owner UID)
-router.post('/notebook', (req, res) => {
+router.post('/notebook', async (req, res) => {
   try {
     const { docHash, type, item } = req.body || {};
     const uid = getOwnerUid(req);
-    const notebook = learningStore.upsertNotebookItem(uid, docHash || 'default_doc', {
+    const notebook = await learningStore.upsertNotebookItem(uid, docHash || 'default_doc', {
       type: type || 'note',
       item,
     });
@@ -242,10 +242,10 @@ router.post('/notebook', (req, res) => {
   }
 });
 
-router.delete('/notebook/:docHash/:type/:id', (req, res) => {
+router.delete('/notebook/:docHash/:type/:id', async (req, res) => {
   try {
     const uid = getOwnerUid(req);
-    const notebook = learningStore.deleteNotebookItem(uid, req.params.docHash, {
+    const notebook = await learningStore.deleteNotebookItem(uid, req.params.docHash, {
       type: req.params.type,
       id: req.params.id,
     });

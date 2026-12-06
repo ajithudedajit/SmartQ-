@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FileEdit, Check, ChevronDown, Settings as CogIcon, ArrowRight } from 'lucide-react';
 
 /**

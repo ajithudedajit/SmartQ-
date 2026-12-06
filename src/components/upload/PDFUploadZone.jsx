@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   FileText,
   CheckCircle2,
@@ -6,7 +6,7 @@ import {
   Loader2,
   RotateCcw,
 } from 'lucide-react';
-import { validatePdfFile } from '../../lib/browserExtractor';
+import { validatePdfFile } from '../../lib/pdfValidation';
 
 /**
  * PDFUploadZone.jsx

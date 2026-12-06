@@ -12,82 +12,21 @@
 
 'use strict';
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-
-const SEED_DATA_DIR = path.resolve(__dirname, '../data');
-const DATA_DIR = process.env.VERCEL ? path.join(os.tmpdir(), 'smartq-data') : SEED_DATA_DIR;
-const STORE_FILE = path.resolve(DATA_DIR, 'classroom_store.json');
-const SEED_STORE_FILE = path.resolve(SEED_DATA_DIR, 'classroom_store.json');
-
-const DEFAULT_STORE = {
+const { createPersistentStore } = require('./persistentStore');
+const { randomBytes, randomUUID } = require('node:crypto');
+const storage = createPersistentStore('classroom_store', {
   sharedNotes: [],
   sharedPapers: [],
   quizzes: [],
   quizSubmissions: [],
-};
-
-let storeCache = null;
-
-function ensureLoaded() {
-  if (storeCache !== null) return storeCache;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    const sourceFile = fs.existsSync(STORE_FILE)
-      ? STORE_FILE
-      : fs.existsSync(SEED_STORE_FILE)
-      ? SEED_STORE_FILE
-      : null;
-
-    if (sourceFile) {
-      const raw = fs.readFileSync(sourceFile, 'utf8');
-      const parsed = JSON.parse(raw);
-      storeCache = {
-        sharedNotes: Array.isArray(parsed?.sharedNotes) ? parsed.sharedNotes : [],
-        sharedPapers: Array.isArray(parsed?.sharedPapers) ? parsed.sharedPapers : [],
-        quizzes: Array.isArray(parsed?.quizzes) ? parsed.quizzes : [],
-        quizSubmissions: Array.isArray(parsed?.quizSubmissions) ? parsed.quizSubmissions : [],
-      };
-      if (sourceFile !== STORE_FILE) {
-        fs.writeFileSync(STORE_FILE, JSON.stringify(storeCache, null, 2), 'utf8');
-      }
-    } else {
-      storeCache = {
-        sharedNotes: [],
-        sharedPapers: [],
-        quizzes: [],
-        quizSubmissions: [],
-      };
-      fs.writeFileSync(STORE_FILE, JSON.stringify(storeCache, null, 2), 'utf8');
-    }
-  } catch (err) {
-    console.error('[classroomService] Load error:', err.message);
-    storeCache = {
-      sharedNotes: [],
-      sharedPapers: [],
-      quizzes: [],
-      quizSubmissions: [],
-    };
-  }
-  return storeCache;
-}
-
-function persist() {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(STORE_FILE, JSON.stringify(storeCache || DEFAULT_STORE, null, 2), 'utf8');
-  } catch (err) {
-    console.error('[classroomService] Persist error:', err.message);
-  }
-}
+  classrooms: [],
+  quizAttempts: [],
+});
+const ensureLoaded = storage.load;
+const persist = storage.save;
 
 function makeId(prefix) {
-  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  return prefix + '_' + randomUUID();
 }
 
 function makeQuizCode() {
@@ -95,9 +34,75 @@ function makeQuizCode() {
   return `SQ-${num}`;
 }
 
+function getClassroom(store, teacherUid) {
+  let classroom = store.classrooms.find(item => item.teacherUid === teacherUid);
+  if (!classroom) {
+    classroom = { teacherUid, inviteCode: randomBytes(9).toString('hex'), studentUids: [] };
+    store.classrooms.push(classroom);
+    persist();
+  }
+  return classroom;
+}
+
+function joinClassroom(student, inviteCode) {
+  const store = ensureLoaded();
+  const code = typeof inviteCode === 'string' ? inviteCode.trim().toLowerCase() : '';
+  const classroom = store.classrooms.find(item => item.inviteCode === code);
+  if (!classroom) throw new Error('Classroom invite code not found.');
+  if (!classroom.studentUids.includes(student.uid)) {
+    classroom.studentUids.push(student.uid);
+    persist();
+  }
+  return { joined: true };
+}
+
+function studentCanAccess(store, studentUid, record) {
+  return store.classrooms.some(item =>
+    item.teacherUid === record.teacherUid && item.studentUids.includes(studentUid)
+  );
+}
+
+function getActiveQuiz(store, student, quizId) {
+  const quiz = store.quizzes.find(item => item.id === quizId);
+  if (!quiz || !studentCanAccess(store, student.uid, quiz)) throw new Error('Quiz not found.');
+  if (quiz.status !== 'active') throw new Error('This quiz is currently closed by the teacher.');
+  const previousSubmission = store.quizSubmissions.find(item =>
+    item.quizId === quizId && item.studentUid === student.uid
+  );
+  if (previousSubmission && !quiz.allowRetake) {
+    throw new Error('You have already submitted this quiz. Retakes are disabled by your teacher.');
+  }
+  return { quiz, previousSubmission };
+}
+
+function startQuizAttempt(student, quizId) {
+  const store = ensureLoaded();
+  const { quiz } = getActiveQuiz(store, student, quizId);
+  const existing = store.quizAttempts.find(item => item.quizId === quizId && item.studentUid === student.uid);
+  const startedAt = Date.now();
+  const questions = quiz.mcqs.map(({ correctAnswer: _answer, explanation: _explanation, ...question }) => question);
+  if (existing && (existing.deadline === null || startedAt <= existing.deadline)) {
+    return { ...existing, serverNow: startedAt, questions };
+  }
+  if (existing && (!quiz.allowRetake || startedAt <= existing.deadline + 5_000)) {
+    throw new Error('The quiz time limit has expired.');
+  }
+  if (existing) store.quizAttempts = store.quizAttempts.filter(item => item.id !== existing.id);
+  const attempt = {
+    id: makeId('attempt'),
+    quizId,
+    studentUid: student.uid,
+    startedAt,
+    deadline: quiz.durationMinutes > 0 ? startedAt + quiz.durationMinutes * 60_000 : null,
+  };
+  store.quizAttempts.push(attempt);
+  persist();
+  return { ...attempt, serverNow: startedAt, questions };
+}
+
 function normalizeAnswerLetter(val) {
-  if (val === null || val === undefined) return '';
-  return String(val).trim().toUpperCase().replace(/[^A-D]/g, '').slice(0, 1);
+  const match = String(val ?? '').trim().match(/^(?:option\s+)?([A-D])(?:[.)]|$)/i);
+  return match?.[1].toUpperCase() || '';
 }
 
 // ---------------------------------------------------------------------------
@@ -125,15 +130,15 @@ function shareNotes(teacherUser, payload = {}) {
     createdAt: new Date().toISOString(),
   };
 
-  store.sharedNotes = [record, ...store.sharedNotes].slice(0, 100);
+  store.sharedNotes.unshift(record);
   persist();
   return record;
 }
 
-function deleteSharedNotes(id) {
+function deleteSharedNotes(id, teacherUid) {
   const store = ensureLoaded();
   const prevLen = store.sharedNotes.length;
-  store.sharedNotes = store.sharedNotes.filter((n) => n.id !== id);
+  store.sharedNotes = store.sharedNotes.filter(n => n.id !== id || n.teacherUid !== teacherUid);
   if (store.sharedNotes.length !== prevLen) {
     persist();
     return true;
@@ -171,15 +176,15 @@ function sharePaper(teacherUser, payload = {}) {
     createdAt: new Date().toISOString(),
   };
 
-  store.sharedPapers = [record, ...store.sharedPapers].slice(0, 100);
+  store.sharedPapers.unshift(record);
   persist();
   return record;
 }
 
-function deleteSharedPaper(id) {
+function deleteSharedPaper(id, teacherUid) {
   const store = ensureLoaded();
   const prevLen = store.sharedPapers.length;
-  store.sharedPapers = store.sharedPapers.filter((p) => p.id !== id);
+  store.sharedPapers = store.sharedPapers.filter(p => p.id !== id || p.teacherUid !== teacherUid);
   if (store.sharedPapers.length !== prevLen) {
     persist();
     return true;
@@ -241,8 +246,11 @@ function sanitizeMcqs(rawMcqs = []) {
 function createQuiz(teacherUser, payload = {}) {
   const store = ensureLoaded();
   const mcqs = sanitizeMcqs(payload.mcqs);
-  const marksPerQuestion = Math.max(1, Number(payload.marksPerQuestion || 1));
-  const durationMinutes = Math.max(0, Number(payload.durationMinutes || 0));
+  const marksPerQuestion = Number(payload.marksPerQuestion ?? 1);
+  const durationMinutes = Number(payload.durationMinutes ?? 0);
+  if (!Number.isFinite(marksPerQuestion) || marksPerQuestion < 1 || !Number.isFinite(durationMinutes) || durationMinutes < 0) {
+    throw new Error('Enter valid marks per question and quiz duration.');
+  }
 
   const quiz = {
     id: makeId('qz'),
@@ -265,14 +273,14 @@ function createQuiz(teacherUser, payload = {}) {
     createdAt: new Date().toISOString(),
   };
 
-  store.quizzes = [quiz, ...store.quizzes].slice(0, 100);
+  store.quizzes.unshift(quiz);
   persist();
   return quiz;
 }
 
-function updateQuiz(quizId, updates = {}) {
+function updateQuiz(quizId, updates = {}, teacherUid) {
   const store = ensureLoaded();
-  const idx = store.quizzes.findIndex((q) => q.id === quizId);
+  const idx = store.quizzes.findIndex(q => q.id === quizId && q.teacherUid === teacherUid);
   if (idx === -1) return null;
 
   const existing = store.quizzes[idx];
@@ -292,12 +300,13 @@ function updateQuiz(quizId, updates = {}) {
   return updated;
 }
 
-function deleteQuiz(quizId) {
+function deleteQuiz(quizId, teacherUid) {
   const store = ensureLoaded();
   const prevLen = store.quizzes.length;
-  store.quizzes = store.quizzes.filter((q) => q.id !== quizId);
+  store.quizzes = store.quizzes.filter(q => q.id !== quizId || q.teacherUid !== teacherUid);
   if (store.quizzes.length !== prevLen) {
     store.quizSubmissions = store.quizSubmissions.filter((s) => s.quizId !== quizId);
+    store.quizAttempts = store.quizAttempts.filter(attempt => attempt.quizId !== quizId);
     persist();
     return true;
   }
@@ -310,26 +319,19 @@ function deleteQuiz(quizId) {
 
 function submitQuizAttempt(studentUser, quizId, payload = {}) {
   const store = ensureLoaded();
-  const quiz = store.quizzes.find((q) => q.id === quizId);
-  if (!quiz) {
-    throw new Error('Quiz not found.');
-  }
-  if (quiz.status !== 'active') {
-    throw new Error('This quiz is currently closed by the teacher.');
-  }
-
-  const studentUid = studentUser?.uid || `student_${Date.now()}`;
-  const studentEmail = (studentUser?.email || payload.studentEmail || 'student@smartq.in').toLowerCase().trim();
-  const studentName = String(
-    payload.studentName || studentUser?.name || studentUser?.displayName || studentEmail.split('@')[0] || 'Student'
-  ).trim();
-
-  // Enforce single attempt unless allowRetake is enabled
-  const existingSubmissions = store.quizSubmissions.filter(
-    (s) => s.quizId === quizId && s.studentUid === studentUid
-  );
-  if (existingSubmissions.length > 0 && !quiz.allowRetake) {
-    throw new Error('You have already submitted this quiz. Retakes are disabled by your teacher.');
+  const { quiz, previousSubmission } = getActiveQuiz(store, studentUser, quizId);
+  const studentUid = studentUser.uid;
+  const studentEmail = String(studentUser.email || '').toLowerCase().trim();
+  const studentName = String(studentUser.name || studentUser.displayName || studentEmail.split('@')[0] || 'Student').trim();
+  const attempt = store.quizAttempts.find(item => item.quizId === quizId && item.studentUid === studentUid);
+  const submittedAt = Date.now();
+  if (!attempt || attempt.id !== payload.attemptId) throw new Error('Start the quiz before submitting.');
+  // Allow a small transport grace period for the countdown's automatic submission.
+  if (attempt.deadline !== null && submittedAt > attempt.deadline + 5_000) {
+    if (!quiz.allowRetake) throw new Error('The quiz time limit has expired.');
+    store.quizAttempts = store.quizAttempts.filter(item => item.id !== attempt.id);
+    persist();
+    return { expired: true };
   }
 
   const submittedAnswers = payload.answers && typeof payload.answers === 'object' ? payload.answers : {};
@@ -367,17 +369,19 @@ function submitQuizAttempt(studentUser, quizId, payload = {}) {
     studentUid,
     studentEmail,
     studentName,
-    attemptNumber: existingSubmissions.length + 1,
+    attemptNumber: (previousSubmission?.attemptNumber || 0) + 1,
     answers: submittedAnswers,
     correctCount,
     totalQuestions,
     score,
     totalMarks,
     percentage,
-    timeTakenSeconds: Math.max(0, Math.round(Number(payload.timeTakenSeconds || 0))),
+    timeTakenSeconds: Math.max(0, Math.round((Math.min(submittedAt, attempt.deadline ?? submittedAt) - attempt.startedAt) / 1_000)),
     questionResults,
-    submittedAt: new Date().toISOString(),
+    submittedAt: new Date(submittedAt).toISOString(),
   };
+
+  store.quizAttempts = store.quizAttempts.filter(item => item.id !== attempt.id);
 
   // Replace previous submission for retake so leaderboard/marks stay clean per student (or keep latest)
   store.quizSubmissions = [
@@ -391,7 +395,7 @@ function submitQuizAttempt(studentUser, quizId, payload = {}) {
 
 function sanitizeSubmissionForStudent(submission, quiz) {
   if (!submission) return null;
-  if (quiz && quiz.showAnswersAfterSubmit === false) {
+  if (quiz && (quiz.showAnswersAfterSubmit === false || (quiz.status === 'active' && quiz.allowRetake))) {
     return {
       ...submission,
       questionResults: (submission.questionResults || []).map((r) => ({
@@ -408,10 +412,11 @@ function sanitizeSubmissionForStudent(submission, quiz) {
 // 5. Feed & Teacher Panel Overviews
 // ---------------------------------------------------------------------------
 
-function getTeacherOverview() {
+function getTeacherOverview(teacherUid) {
   const store = ensureLoaded();
 
-  const quizzesWithStats = store.quizzes.map((quiz) => {
+  const classroom = getClassroom(store, teacherUid);
+  const quizzesWithStats = store.quizzes.filter(quiz => quiz.teacherUid === teacherUid).map((quiz) => {
     const subs = store.quizSubmissions
       .filter((s) => s.quizId === quiz.id)
       .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
@@ -443,16 +448,17 @@ function getTeacherOverview() {
   });
 
   return {
-    sharedNotes: store.sharedNotes,
-    sharedPapers: store.sharedPapers,
+    classroom: { inviteCode: classroom.inviteCode, memberCount: classroom.studentUids.length },
+    sharedNotes: store.sharedNotes.filter(note => note.teacherUid === teacherUid),
+    sharedPapers: store.sharedPapers.filter(paper => paper.teacherUid === teacherUid),
     quizzes: quizzesWithStats,
-    totalSubmissions: store.quizSubmissions.length,
+    totalSubmissions: quizzesWithStats.reduce((total, quiz) => total + quiz.stats.attemptCount, 0),
   };
 }
 
-function getQuizSubmissions(quizId) {
+function getQuizSubmissions(quizId, teacherUid) {
   const store = ensureLoaded();
-  const quiz = store.quizzes.find((q) => q.id === quizId);
+  const quiz = store.quizzes.find(q => q.id === quizId && q.teacherUid === teacherUid);
   if (!quiz) return null;
   const submissions = store.quizSubmissions
     .filter((s) => s.quizId === quizId)
@@ -463,18 +469,17 @@ function getQuizSubmissions(quizId) {
 function getStudentFeed(user) {
   const store = ensureLoaded();
   const studentUid = user?.uid || '';
-  const isTeacher = user?.role === 'teacher';
+  const canAccess = record => studentCanAccess(store, studentUid, record);
 
-  const quizzesForStudent = store.quizzes.map((quiz) => {
+  const quizzesForStudent = store.quizzes.filter(canAccess).map((quiz) => {
     const mySub = store.quizSubmissions.find(
       (s) => s.quizId === quiz.id && s.studentUid === studentUid
     );
 
-    const canRevealAnswers =
-      isTeacher || (Boolean(mySub) && quiz.showAnswersAfterSubmit !== false);
+    const canRevealAnswers = Boolean(mySub) && quiz.showAnswersAfterSubmit !== false && (quiz.status === 'closed' || !quiz.allowRetake);
 
     // Strip answer keys & explanations unless already submitted with reveal enabled (or teacher)
-    const safeMcqs = quiz.mcqs.map((q) => ({
+    const safeMcqs = (mySub ? quiz.mcqs : []).map((q) => ({
       question: q.question,
       options: q.options,
       moduleNumber: q.moduleNumber,
@@ -511,22 +516,24 @@ function getStudentFeed(user) {
   });
 
   return {
-    sharedNotes: store.sharedNotes,
-    sharedPapers: store.sharedPapers,
+    sharedNotes: store.sharedNotes.filter(canAccess),
+    sharedPapers: store.sharedPapers.filter(canAccess),
     quizzes: quizzesForStudent,
   };
 }
 
 module.exports = {
-  shareNotes,
-  deleteSharedNotes,
-  sharePaper,
-  deleteSharedPaper,
-  createQuiz,
-  updateQuiz,
-  deleteQuiz,
-  submitQuizAttempt,
-  getTeacherOverview,
-  getQuizSubmissions,
-  getStudentFeed,
+  shareNotes: storage.wrap(shareNotes),
+  deleteSharedNotes: storage.wrap(deleteSharedNotes),
+  sharePaper: storage.wrap(sharePaper),
+  deleteSharedPaper: storage.wrap(deleteSharedPaper),
+  createQuiz: storage.wrap(createQuiz),
+  updateQuiz: storage.wrap(updateQuiz),
+  deleteQuiz: storage.wrap(deleteQuiz),
+  submitQuizAttempt: storage.wrap(submitQuizAttempt),
+  getTeacherOverview: storage.wrap(getTeacherOverview),
+  getQuizSubmissions: storage.wrap(getQuizSubmissions),
+  getStudentFeed: storage.wrap(getStudentFeed),
+  joinClassroom: storage.wrap(joinClassroom),
+  startQuizAttempt: storage.wrap(startQuizAttempt),
 };

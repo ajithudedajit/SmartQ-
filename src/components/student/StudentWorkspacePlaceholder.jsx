@@ -13,14 +13,12 @@
  * until future design requirements are provided.
  */
 
-import React from 'react';
 import {
   GraduationCap,
   LogOut,
   Mail,
   Shield,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 

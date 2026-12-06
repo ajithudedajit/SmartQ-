@@ -11,10 +11,12 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import {
+  fetchTeacherClassroomOverview,
   shareNotesToStudents,
   sharePaperToStudents,
   publishQuizToStudents,
 } from '../../lib/apiClient';
+import ClassroomInviteCode from './ClassroomInviteCode';
 
 /**
  * ClassroomShareModal.jsx
@@ -73,6 +75,7 @@ function ClassroomShareModalInner({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [publishedResult, setPublishedResult] = useState(null);
+  const [classroomInviteCode, setClassroomInviteCode] = useState(null);
 
   const notesToSend =
     notesScope === 'selected' && selectedCompletedNotes.length > 0
@@ -124,6 +127,12 @@ function ClassroomShareModalInner({
           mcqs,
         });
         setPublishedResult({ type: 'quiz', item: res });
+      }
+      try {
+        const overview = await fetchTeacherClassroomOverview();
+        setClassroomInviteCode(overview.classroom?.inviteCode || '');
+      } catch {
+        setClassroomInviteCode('');
       }
     } catch (err) {
       setError(err.message || 'Failed to publish to students.');
@@ -201,24 +210,20 @@ function ClassroomShareModalInner({
                   : 'Study Notes Sent to Students!'}
               </h4>
               <p className="text-xs text-[#B9B0A8]">
-                <strong className="text-[#F1E7D8]">{publishedResult.item?.title}</strong> is now
-                immediately available in every student&apos;s SmartQ Portal.
+                <strong className="text-[#F1E7D8]">{publishedResult.item?.title}</strong> is available to students who join your classroom.
               </p>
             </div>
 
-            {publishedResult.type === 'quiz' && publishedResult.item?.quizCode && (
-              <div className="p-3.5 rounded-xl bg-[#1A1113] border border-[rgba(210,170,150,0.2)] inline-flex flex-col items-center gap-1 mx-auto">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#B9B0A8]">
-                  Live Quiz Code
-                </span>
-                <span className="text-xl font-bold font-mono tracking-widest text-[#EF3445]">
-                  {publishedResult.item.quizCode}
-                </span>
-                <span className="text-[11px] text-[#B9B0A8]">
-                  {publishedResult.item.totalQuestions} Questions · {publishedResult.item.totalMarks}{' '}
-                  Marks
-                </span>
+            {classroomInviteCode ? (
+              <div className="rounded-xl border border-white/15 bg-[#1A1113] p-3.5">
+                <ClassroomInviteCode code={classroomInviteCode} />
               </div>
+            ) : (
+              <p role="status" className="text-xs text-[#B9B0A8]">
+                {classroomInviteCode === null
+                  ? 'Loading classroom invite code…'
+                  : 'Find the classroom invite code in Classroom & Marks.'}
+              </p>
             )}
 
             <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">

@@ -4,6 +4,8 @@
  * Used for instant preview and as a comparison signal against the backend.
  */
 
+import { validatePdfFile } from './pdfValidation';
+export { validatePdfFile } from './pdfValidation';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 // Use direct URL for legacy bundled worker (includes polyfills for mobile/Android browsers)
@@ -14,25 +16,6 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 
 // Cache loaded PDF documents by file reference to prevent reloading/reparsing
 const pdfDocCache = new WeakMap();
-
-/**
- * Validate a File object before attempting extraction.
- * Returns { valid: boolean, error?: string }
- */
-export function validatePdfFile(file) {
-  if (!file) return { valid: false, error: 'No file selected.' };
-  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-    return { valid: false, error: 'File is not a PDF.' };
-  }
-  const MAX_MB = 50;
-  if (file.size > MAX_MB * 1024 * 1024) {
-    return { valid: false, error: `File exceeds ${MAX_MB} MB limit.` };
-  }
-  if (file.size === 0) {
-    return { valid: false, error: 'File is empty (0 bytes).' };
-  }
-  return { valid: true };
-}
 
 /**
  * Load and validate PDF structure via PDF.js.
@@ -294,7 +277,7 @@ function assessPageQuality(pageData) {
  * Main export: extract all pages from a PDF File object.
  * Supports onProgress(percent, statusMessage) callback for real-time progress.
  */
-export async function extractPdfBrowser(file, onProgress) {
+export async function extractPdfBrowser(file, onProgress, { max_pages } = {}) {
   const validation = validatePdfFile(file);
   if (!validation.valid) {
     return {
@@ -314,8 +297,8 @@ export async function extractPdfBrowser(file, onProgress) {
     return { success: false, error: err.message, metadata: null, pages: [] };
   }
 
-  const totalPages = pdf.numPages;
-  const metadata = { source: 'browser', extractor: 'pdfjs', totalPages };
+  const totalPages = max_pages > 0 ? Math.min(pdf.numPages, max_pages) : pdf.numPages;
+  const metadata = { documentPages: pdf.numPages, source: 'browser', extractor: 'pdfjs', totalPages };
 
   try {
     const info = await pdf.getMetadata();

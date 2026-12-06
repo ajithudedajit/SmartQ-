@@ -1,4 +1,3 @@
-import React from 'react';
 import { Clock, FileText, Layers, ArrowRight } from 'lucide-react';
 
 /**
@@ -126,7 +125,7 @@ export default function RecentActivityPanel({ onNavigate, file, userRole = 'teac
         {/* Continuous Glowing Red Timeline Line */}
         <div className="absolute left-[20px] top-4 bottom-4 w-[2px] bg-[#EF3445] shadow-[0_0_8px_#EF3445]" />
 
-        {activities.map((item, index) => {
+        {activities.map((item) => {
           const Icon = item.icon;
           return (
             <div

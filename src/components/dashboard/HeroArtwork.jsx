@@ -1,40 +1,34 @@
-import React, { useRef, useEffect } from 'react';
+import { useState } from 'react';
 
-/**
- * HeroArtwork.jsx
- * Displays the complete, moving HTML5 video scene directly in the hero area.
- *
- * Guarantees:
- * - 60fps high-definition artwork with last 0.8s trimmed for seamless looping.
- * - All black borders (164px bottom, 8px right) cleanly eliminated (2:1 aspect ratio).
- * - The entire scene (birds in window, books, laptop, plant, diagram book, and process card)
- *   remains 100% visible on the dashboard with zero cutoff or overflow.
- * - Perfectly placed in the hero section, fully responsive across all screen sizes.
- */
+const poster = '/design-assets/smartq-window-birds.webp';
+
 export default function HeroArtwork() {
-  const videoRef = useRef(null);
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch((err) => {
-        console.warn('Hero video autoplay:', err);
-      });
-    }
-  }, []);
+  const [playing, setPlaying] = useState(false);
 
   return (
-    <div className="relative w-full h-[200px] xs:h-[250px] sm:h-[300px] md:h-[340px] lg:h-[382px] flex items-center justify-center lg:justify-end overflow-hidden">
-      {/* Real HTML5 Video - Seamlessly Embedded, Fully Contained within Dashboard */}
-      <video
-        ref={videoRef}
-        src="/videos/smartq-window-birds.mp4?v=4"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        className="max-h-full max-w-full w-auto h-auto object-contain pointer-events-none select-none drop-shadow-[0_16px_40px_rgba(0,0,0,0.85)] rounded-xl"
-      />
+    <div className="relative flex h-[200px] w-full items-center justify-center overflow-hidden sm:h-[300px] lg:h-[382px] lg:justify-end">
+      {playing ? (
+        <video
+          aria-label="SmartQ dashboard animation"
+          src="/videos/smartq-window-birds.mp4?v=5"
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="max-h-full max-w-full rounded-xl object-contain"
+        />
+      ) : (
+        <img src={poster} alt="" decoding="async" className="max-h-full max-w-full rounded-xl object-contain" />
+      )}
+      <button
+        type="button"
+        onClick={() => setPlaying(value => !value)}
+        className="absolute bottom-2 right-2 rounded-lg border border-white/30 bg-black/75 px-3 py-1.5 text-xs text-white focus-visible:outline-2"
+      >
+        {playing ? 'Stop animation' : 'Play animation'}
+      </button>
     </div>
   );
 }

@@ -488,10 +488,15 @@ async function main() {
     ], 'mod1_full.pdf');
 
     // Temporarily stub groqService to throw an error without offline fallback
-    const originalMethod = groqService.generateSubpartQuestionAI;
-    groqService.generateSubpartQuestionAI = async () => {
-      throw new Error('Groq API 500 Simulated Internal Server Error');
+    const original = {
+      isConfigured: groqService.isConfigured,
+      generateFullQuestionAI: groqService.generateFullQuestionAI,
+      generateSubpartQuestionAI: groqService.generateSubpartQuestionAI,
     };
+    const mockFailure = async () => { throw new Error('Simulated provider failure'); };
+    groqService.isConfigured = () => true;
+    groqService.generateFullQuestionAI = mockFailure;
+    groqService.generateSubpartQuestionAI = mockFailure;
 
     let caughtError = false;
     try {
@@ -503,17 +508,18 @@ async function main() {
       });
     } catch (err) {
       caughtError = true;
-      assert.ok(err.message.includes('Simulated') || err.message.includes('Groq'), `Expected AI error: ${err.message}`);
+      assert.strictEqual(err.code, 'AI_GENERATION_FAILED');
+      assert.strictEqual(err.status, 503);
     } finally {
       // Restore original method
-      groqService.generateSubpartQuestionAI = originalMethod;
+      Object.assign(groqService, original);
     }
 
     assert.ok(caughtError, 'Simulated API failure must be raised and report error');
   });
 
   console.log('\n================================================================');
-  console.log(`MASTER SPECIFICATION TEST RESULTS: ${passedTests} / ${totalTests} PASSED (100%)`);
+  console.log(`MASTER SPECIFICATION TEST RESULTS: ${passedTests} / ${totalTests} PASSED`);
   console.log('================================================================');
 
   if (passedTests !== totalTests) {

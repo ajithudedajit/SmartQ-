@@ -10,14 +10,10 @@
 
 'use strict';
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-
-const DATA_DIR = process.env.VERCEL
-  ? path.join(os.tmpdir(), 'smartq-data')
-  : path.resolve(__dirname, '../../data');
-const STORE_FILE = path.resolve(DATA_DIR, 'simple_notes_learning_store.json');
+const { createPersistentStore } = require('../persistentStore');
+const storage = createPersistentStore('simple_notes_learning_store', {}, { perUser: true, defaultUser: 'guest' });
+const ensureLoaded = storage.load;
+const persist = storage.save;
 
 // Configurable heuristic mastery thresholds (not scientifically validated measurements)
 const MASTERY_THRESHOLDS = [
@@ -28,39 +24,6 @@ const MASTERY_THRESHOLDS = [
   { min: 0, max: 39, label: 'Needs foundational understanding', key: 'foundational', color: 'red' },
 ];
 
-let storeCache = null;
-
-function ensureLoaded() {
-  if (storeCache !== null) return storeCache;
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (fs.existsSync(STORE_FILE)) {
-      const raw = fs.readFileSync(STORE_FILE, 'utf8');
-      storeCache = JSON.parse(raw) || {};
-    } else {
-      storeCache = {};
-      fs.writeFileSync(STORE_FILE, JSON.stringify(storeCache, null, 2), 'utf8');
-    }
-  } catch (err) {
-    console.error('[simpleNotesStore] Load error:', err.message);
-    storeCache = {};
-  }
-  return storeCache;
-}
-
-function persist() {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(STORE_FILE, JSON.stringify(storeCache || {}, null, 2), 'utf8');
-  } catch (err) {
-    console.error('[simpleNotesStore] Persist error:', err.message);
-  }
-}
-
 function getMasteryBand(score) {
   const s = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
   return MASTERY_THRESHOLDS.find((b) => s >= b.min && s <= b.max) || MASTERY_THRESHOLDS[MASTERY_THRESHOLDS.length - 1];
@@ -70,9 +33,9 @@ function getBucket(userId, docHash) {
   const safeUser = String(userId || 'guest').slice(0, 128);
   const safeDoc = String(docHash || 'default_doc').slice(0, 128);
   const store = ensureLoaded();
-  if (!store[safeUser]) store[safeUser] = {};
-  if (!store[safeUser][safeDoc]) {
-    store[safeUser][safeDoc] = {
+  if (!Object.hasOwn(store, safeUser)) Object.defineProperty(store, safeUser, { value: Object.create(null), enumerable: true });
+  if (!Object.hasOwn(store[safeUser], safeDoc)) {
+    const bucket = {
       userId: safeUser,
       docHash: safeDoc,
       updatedAt: new Date().toISOString(),
@@ -87,6 +50,7 @@ function getBucket(userId, docHash) {
         highlights: [],
       },
     };
+    Object.defineProperty(store[safeUser], safeDoc, { value: bucket, enumerable: true });
   }
   return store[safeUser][safeDoc];
 }
@@ -316,10 +280,10 @@ function deleteNotebookItem(userId, docHash, { type = 'note', id }) {
 module.exports = {
   MASTERY_THRESHOLDS,
   getMasteryBand,
-  getLearningState,
-  recordQuizOutcome,
-  updateProgress,
-  reviewFlashcard,
-  upsertNotebookItem,
-  deleteNotebookItem,
+  getLearningState: storage.wrap(getLearningState),
+  recordQuizOutcome: storage.wrap(recordQuizOutcome),
+  updateProgress: storage.wrap(updateProgress),
+  reviewFlashcard: storage.wrap(reviewFlashcard),
+  upsertNotebookItem: storage.wrap(upsertNotebookItem),
+  deleteNotebookItem: storage.wrap(deleteNotebookItem),
 };

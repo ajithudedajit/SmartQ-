@@ -15,7 +15,7 @@
  * - STEP 8: Pre-Generation Review showing Question Part, Selected Module, and Selected Topics before execution
  */
 
-import { useState, useMemo, useEffect } from 'react';
+import { useCallback, useState, useMemo } from 'react';
 import {
   Sparkles,
   Loader2,
@@ -26,8 +26,6 @@ import {
   X,
   Sliders,
   Layers,
-  HelpCircle,
-  BookOpen,
 } from 'lucide-react';
 
 function cleanTopicsList(rawTopics = []) {
@@ -273,11 +271,10 @@ export default function QuestionGenerationStudio({
   isGenerating,
   generationError,
 }) {
+  const detectedModules = normalizedDoc?.availableModules;
   const availableModules = useMemo(
-    () => (normalizedDoc?.availableModules && normalizedDoc.availableModules.length > 0)
-      ? Array.from(new Set(normalizedDoc.availableModules.map(Number))).sort((a, b) => a - b)
-      : [1],
-    [normalizedDoc?.availableModules]
+    () => detectedModules?.length ? [...new Set(detectedModules.map(Number))].sort((a, b) => a - b) : [1],
+    [detectedModules],
   );
 
   const isFullExamAllowed = availableModules.length === 5;
@@ -351,53 +348,28 @@ export default function QuestionGenerationStudio({
   }, [examScheme, availableModules, selectedModule, defaultMarks, confirmIaScheme, ia1Mode, ia2Mode]);
 
   // Per-Question Part Selected Topics State: Map of partKey -> Array of { topic, moduleNumber }
-  const [partSelectedTopics, setPartSelectedTopics] = useState({});
+  const [topicChoices, setPartSelectedTopics] = useState({});
 
   // Helper to resolve currently assigned module for a subpart
-  function getAssignedModuleForPart(p) {
+  const getAssignedModuleForPart = useCallback((p) => {
     if (p.fixedModule) return p.fixedModule;
     if (subpartModuleChoice[p.partKey] && p.allowedModules.includes(subpartModuleChoice[p.partKey])) {
       return subpartModuleChoice[p.partKey];
     }
     return p.allowedModules[0];
-  }
+  }, [subpartModuleChoice]);
 
-  // Auto-initialize default topics when activeQuestions or subpart module choices change
-  useEffect(() => {
-    if (examScheme === 'mcq') return;
-
-    setPartSelectedTopics((prev) => {
-      const next = { ...prev };
-      let updated = false;
-
-      activeQuestions.forEach((q) => {
-        q.parts.forEach((p) => {
-          const assignedMod = getAssignedModuleForPart(p);
-          const currentList = next[p.partKey] || [];
-
-          // Verify existing topics belong strictly to assignedMod
-          const validList = currentList.filter(
-            (t) => Number(t.moduleNumber || assignedMod) === Number(assignedMod)
-          );
-
-          if (validList.length === 0) {
-            const avail = getTopicsForAllowedModules(normalizedDoc, [assignedMod]);
-            if (avail.length > 0) {
-              next[p.partKey] = avail.slice(0, Math.min(2, avail.length));
-              updated = true;
-            } else {
-              next[p.partKey] = [];
-            }
-          } else if (validList.length !== currentList.length) {
-            next[p.partKey] = validList;
-            updated = true;
-          }
-        });
-      });
-
-      return updated ? next : prev;
-    });
-  }, [activeQuestions, examScheme, normalizedDoc, subpartModuleChoice]);
+  // Derive defaults without overwriting explicit selections, including a cleared list.
+  const partSelectedTopics = useMemo(() => Object.fromEntries(activeQuestions.flatMap(question =>
+    question.parts.map(part => {
+      const moduleNumber = getAssignedModuleForPart(part);
+      const available = getTopicsForAllowedModules(normalizedDoc, [moduleNumber]);
+      const saved = topicChoices[part.partKey];
+      const choices = saved?.moduleNumber === moduleNumber ? saved.topics : available.slice(0, 2);
+      const valid = new Set(available.map(item => item.topic));
+      return [part.partKey, choices.filter(choice => valid.has(choice.topic))];
+    })
+  )), [activeQuestions, getAssignedModuleForPart, normalizedDoc, topicChoices]);
 
   // Global MCQ topics state
   const mcqDetectedTopics = useMemo(() => {
@@ -465,46 +437,29 @@ export default function QuestionGenerationStudio({
     });
   }
 
-  // Handle Independent Sub-Question Module Selection
   function handleSubpartModuleChange(partKey, newModule) {
-    setSubpartModuleChoice((prev) => ({
-      ...prev,
-      [partKey]: newModule,
-    }));
-    // Dynamically reset topics for this part to topics belonging ONLY to that selected module
-    const newModTopics = getTopicsForAllowedModules(normalizedDoc, [newModule]);
-    setPartSelectedTopics((prev) => ({
-      ...prev,
-      [partKey]: newModTopics.slice(0, Math.min(2, newModTopics.length)),
-    }));
+    setSubpartModuleChoice(previous => ({ ...previous, [partKey]: newModule }));
+  }
+
+  function updatePartTopics(partKey, topics) {
+    const part = activeQuestions.flatMap(question => question.parts).find(item => item.partKey === partKey);
+    if (!part) return;
+    const moduleNumber = getAssignedModuleForPart(part);
+    setPartSelectedTopics(previous => ({ ...previous, [partKey]: { moduleNumber, topics } }));
   }
 
   function toggleTopicForPart(partKey, topicItem) {
-    setPartSelectedTopics((prev) => {
-      const current = prev[partKey] || [];
-      const exists = current.some((t) => (t.topic || t) === (topicItem.topic || topicItem));
-      const nextList = exists
-        ? current.filter((t) => (t.topic || t) !== (topicItem.topic || topicItem))
-        : [...current, topicItem];
-      return {
-        ...prev,
-        [partKey]: nextList,
-      };
-    });
+    const current = partSelectedTopics[partKey] || [];
+    const exists = current.some(item => item.topic === topicItem.topic);
+    updatePartTopics(partKey, exists ? current.filter(item => item.topic !== topicItem.topic) : [...current, topicItem]);
   }
 
   function selectAllTopicsForPart(partKey, allTopics) {
-    setPartSelectedTopics((prev) => ({
-      ...prev,
-      [partKey]: [...allTopics],
-    }));
+    updatePartTopics(partKey, allTopics);
   }
 
   function clearTopicsForPart(partKey) {
-    setPartSelectedTopics((prev) => ({
-      ...prev,
-      [partKey]: [],
-    }));
+    updatePartTopics(partKey, []);
   }
 
   function toggleBloom(level) {
@@ -518,7 +473,7 @@ export default function QuestionGenerationStudio({
   }
 
   // Validation: Ensure every required question part has at least 1 selected topic and valid module
-  const validationStatus = useMemo(() => {
+  const validationStatus = (() => {
     if (examScheme === 'mcq') {
       const valid = selectedMcqTopics.length > 0;
       return {
@@ -550,7 +505,7 @@ export default function QuestionGenerationStudio({
     }
 
     return { valid: true, message: null, unconfiguredPart: null };
-  }, [examScheme, selectedMcqTopics, activeQuestions, partSelectedTopics, subpartModuleChoice]);
+  })();
 
   function handleTriggerGenerate() {
     if (!validationStatus.valid) return;

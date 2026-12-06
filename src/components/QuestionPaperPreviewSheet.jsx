@@ -1,3 +1,4 @@
+import { defaultInstitutionSettings } from '../lib/institutionSettings';
 /**
  * QuestionPaperPreviewSheet.jsx
  * SmartQ — Official University Examination Paper Preview Sheet
@@ -74,6 +75,8 @@ export default function QuestionPaperPreviewSheet({
       : 'Note: Answer any FIVE full questions, choosing ONE full question from each module.');
 
     return {
+      institutionName: pMeta.institutionName || defaultInstitutionSettings.institutionName,
+      institutionLocation: pMeta.institutionLocation ?? defaultInstitutionSettings.institutionLocation,
       program: prog,
       evaluationTitle: evalTitle,
       semester: sem,
@@ -643,6 +646,8 @@ export default function QuestionPaperPreviewSheet({
                   <>
                     <div className="pb-3 border-b-2 border-black mb-3">
                       <div className="flex items-center gap-4">
+                        {initialMeta.institutionName === defaultInstitutionSettings.institutionName && (
+                        <>
                         {/* Official Round JCER / JGI College Logo */}
                         <img
                           src={jcerLogo}
@@ -654,20 +659,26 @@ export default function QuestionPaperPreviewSheet({
                           }}
                         />
 
+                        </>
+                        )}
                         {/* College Heading Lines */}
                         <div className="flex-1 text-center pr-4 sm:pr-8">
                           <h1 className="font-serif font-bold text-lg sm:text-2xl text-black tracking-tight leading-tight">
-                            Jain College of Engineering &amp; Research
+                            {initialMeta.institutionName}
                           </h1>
                           <h2 className="font-sans font-bold text-xs sm:text-sm text-black mt-0.5">
-                            Udyambag, Belagavi.
+                            {initialMeta.institutionLocation}
                           </h2>
+                          {initialMeta.institutionName === defaultInstitutionSettings.institutionName && (
+                            <>
                           <p className="font-sans text-[10px] sm:text-[11px] text-zinc-800 leading-tight mt-0.5">
                             (Approved by AICTE, New Delhi, Affiliated to VTU Belagavi &amp; Recognized by Govt. of Karnataka)
                           </p>
                           <p className="font-sans italic text-[10px] sm:text-[11px] text-zinc-700 leading-tight mt-0.5">
                             NBA Accredited Programs- ECE &amp; ME
                           </p>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>

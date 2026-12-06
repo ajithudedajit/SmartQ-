@@ -19,6 +19,7 @@ export function getApiBaseUrl() {
 }
 
 const BASE_URL = getApiBaseUrl();
+const OCR_BASE_URL = (import.meta.env.VITE_OCR_API_URL || '').trim().replace(/\/+$/, '') || BASE_URL;
 
 let authTokenProvider = null;
 
@@ -83,7 +84,7 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
   try {
     // Quick pre-flight check so large PDFs don't hit serverless upload limits when Python isn't present
     try {
-      const hRes = await fetch(`${BASE_URL}/api/health`, { signal: AbortSignal.timeout(2500) });
+      const hRes = await fetch(`${OCR_BASE_URL}/api/health`, { signal: AbortSignal.timeout(2500) });
       if (hRes.ok) {
         const hJson = await hRes.json();
         if (hJson && hJson.pythonAvailable === false) {
@@ -97,7 +98,7 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
       // Ignore preflight timeout/network error; main fetch below handles connection reporting cleanly
     }
 
-    response = await fetch(`${BASE_URL}/api/extract`, {
+    response = await fetch(`${OCR_BASE_URL}/api/extract`, {
       method: 'POST',
       headers: {
         Accept: 'text/event-stream',
@@ -219,10 +220,15 @@ export async function uploadAndExtract(file, onProgress, options = {}, signal) {
  */
 export async function checkBackendHealth() {
   try {
-    const res = await fetch(`${BASE_URL}/api/health`, { signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`${OCR_BASE_URL}/api/health`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) return { ok: false, message: 'Backend unhealthy.' };
     const data = await res.json();
-    return { ok: true, message: data.message || 'Backend is ready.' };
+    return {
+      ok: true,
+      pythonAvailable: data.pythonAvailable,
+      ocrAvailable: data.ocrAvailable,
+      message: data.message || 'Backend is ready.',
+    };
   } catch {
     return { ok: false, message: 'Backend not reachable.' };
   }
@@ -258,9 +264,7 @@ export async function normalizeModules(pages, manualOverrides = null, filename =
     headers: { 'Content-Type': 'application/json', ...authHeaders },
     body: JSON.stringify({ pages: lightweightPages, manualOverrides, filename }),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed to normalize notes into modules');
-  return data;
+  return readAssessmentResponse(res, 'Failed to normalize notes into modules');
 }
 
 /**
@@ -283,16 +287,39 @@ export async function addOrUpdateModuleApi(normalizedDoc, moduleData) {
 /**
  * Generate a VTU question paper (Full Exam or Module Practice).
  */
+function assessmentRequestBody(payload) {
+  const doc = payload.normalizedDoc;
+  if (!doc?.modules?.some(module => module.sections?.length)) return JSON.stringify(payload);
+  // Structured sections carry the original text and page references used by the generator.
+  const structured = { ...doc, rawExtractionResult: undefined };
+  const modules = doc.modules.map(module => ({
+    ...module,
+    rawPages: undefined,
+    images: undefined,
+    sections: (module.sections || []).map(section => ({ ...section, images: undefined })),
+  }));
+  return JSON.stringify({ ...payload, normalizedDoc: { ...structured, modules } });
+}
+
+async function readAssessmentResponse(response, fallback) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = response.status === 413
+      ? 'This document is too large for the current server. Try a smaller module or a standalone SmartQ backend.'
+      : data.error || fallback;
+    throw Object.assign(new Error(message), { code: data.code, status: response.status });
+  }
+  return data;
+}
+
 export async function generatePaper(payload) {
   const authHeaders = await getAuthHeaders();
   const res = await fetch(`${BASE_URL}/api/generate/paper`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders },
-    body: JSON.stringify(payload),
+    body: assessmentRequestBody(payload),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Question paper generation failed');
-  return data;
+  return readAssessmentResponse(res, 'Question paper generation failed');
 }
 
 /**
@@ -333,11 +360,9 @@ export async function replaceQuestion(payload) {
   const res = await fetch(`${BASE_URL}/api/generate/replace-question`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders },
-    body: JSON.stringify(payload),
+    body: assessmentRequestBody(payload),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Question replacement failed');
-  return data;
+  return readAssessmentResponse(res, 'Question replacement failed');
 }
 
 /**
@@ -348,11 +373,9 @@ export async function generateMCQs(payload) {
   const res = await fetch(`${BASE_URL}/api/generate/mcq`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders },
-    body: JSON.stringify(payload),
+    body: assessmentRequestBody(payload),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'MCQ generation failed');
-  return data;
+  return readAssessmentResponse(res, 'MCQ generation failed');
 }
 
 /**
@@ -363,11 +386,9 @@ export async function replaceMCQ(payload) {
   const res = await fetch(`${BASE_URL}/api/generate/replace-mcq`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders },
-    body: JSON.stringify(payload),
+    body: assessmentRequestBody(payload),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'MCQ replacement failed');
-  return data;
+  return readAssessmentResponse(res, 'MCQ replacement failed');
 }
 
 /**
@@ -788,4 +809,28 @@ export async function submitStudentQuizAttempt(quizId, payload) {
   return data.submission;
 }
 
+export async function joinStudentClassroom(inviteCode) {
+  const authHeaders = await getAuthHeaders();
+  const response = await fetch(`${BASE_URL}/api/classroom/student/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    body: JSON.stringify({ inviteCode }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to join classroom');
+}
 
+export async function startStudentQuizAttempt(quizId) {
+  const authHeaders = await getAuthHeaders();
+  const response = await fetch(`${BASE_URL}/api/classroom/quizzes/${encodeURIComponent(quizId)}/start`, {
+    method: 'POST',
+    headers: authHeaders,
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Failed to start quiz');
+  const attempt = data.attempt;
+  return {
+    ...attempt,
+    localDeadline: attempt.deadline === null ? null : performance.now() + Math.max(0, attempt.deadline - attempt.serverNow),
+  };
+}

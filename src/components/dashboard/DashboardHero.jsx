@@ -1,4 +1,3 @@
-import React from 'react';
 import { Upload, Layers } from 'lucide-react';
 import HeroArtwork from './HeroArtwork';
 

@@ -3,7 +3,7 @@
  * Provides offline shell loading, static asset caching, and safe versioned updates.
  */
 
-const CACHE_NAME = 'smartq-pwa-v3';
+const CACHE_NAME = 'smartq-pwa-v4';
 
 const APP_SHELL_URLS = [
   '/',
@@ -37,7 +37,7 @@ self.addEventListener('activate', (event) => {
       .then((cacheNames) =>
         Promise.all(
           cacheNames
-            .filter((name) => name !== CACHE_NAME)
+            .filter((name) => name.startsWith('smartq-pwa-') && name !== CACHE_NAME)
             .map((name) => caches.delete(name))
         )
       )
@@ -63,6 +63,8 @@ self.addEventListener('fetch', (event) => {
   // Never cache backend API endpoints or Vite dev HMR/module internals
   if (
     url.pathname.startsWith('/api/') ||
+    request.destination === 'video' ||
+    request.headers.has('range') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/node_modules/') ||

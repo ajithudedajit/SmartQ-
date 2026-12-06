@@ -17,10 +17,11 @@ import {
   Loader2,
   UserCheck,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 import {
   fetchStudentClassroomFeed,
   submitStudentQuizAttempt,
+  startStudentQuizAttempt,
+  joinStudentClassroom,
 } from '../../lib/apiClient';
 import { downloadPaperTxt } from '../../lib/exportUtils';
 import QuestionPaperPreviewSheet from '../QuestionPaperPreviewSheet';
@@ -47,9 +48,10 @@ function formatTimer(seconds) {
 }
 
 export default function StudentClassroomView({ mode = 'materials' }) {
-  const { currentUser, userProfile } = useAuth();
-
   const [loading, setLoading] = useState(true);
+  const [inviteCode, setInviteCode] = useState('');
+  const [joining, setJoining] = useState(false);
+  const [joinStatus, setJoinStatus] = useState('');
   const [error, setError] = useState('');
   const [feed, setFeed] = useState({
     sharedNotes: [],
@@ -58,7 +60,8 @@ export default function StudentClassroomView({ mode = 'materials' }) {
   });
 
   // Materials sub-tab ('notes' | 'papers')
-  const [materialTab, setMaterialTab] = useState('notes');
+  const [materialTabChoice, setMaterialTab] = useState(null);
+  const materialTab = materialTabChoice ?? (feed.sharedPapers.length && !feed.sharedNotes.length ? 'papers' : 'notes');
   const [activeNotesPkg, setActiveNotesPkg] = useState(null);
   const [activeNoteTopicIdx, setActiveNoteTopicIdx] = useState(0);
   const [activePaperRecord, setActivePaperRecord] = useState(null);
@@ -71,7 +74,9 @@ export default function StudentClassroomView({ mode = 'materials' }) {
   const [quizError, setQuizError] = useState('');
   const [resultView, setResultView] = useState(null); // { quiz, submission }
   const [secondsLeft, setSecondsLeft] = useState(null);
-  const quizStartTimeRef = useRef(null);
+  const submitLock = useRef(false);
+  const autoSubmittedRef = useRef(false);
+  const [startingQuiz, setStartingQuiz] = useState(false);
 
   const loadFeed = useCallback(async () => {
     setLoading(true);
@@ -115,22 +120,14 @@ export default function StudentClassroomView({ mode = 'materials' }) {
 
   const handleSubmitQuiz = useCallback(
     async (autoSubmitted = false) => {
-      if (!runningQuiz || submittingQuiz) return;
+      if (!runningQuiz || submitLock.current) return;
+      submitLock.current = true;
       setSubmittingQuiz(true);
       setQuizError('');
       try {
-        const elapsedSec = quizStartTimeRef.current
-          ? Math.max(1, Math.round((Date.now() - quizStartTimeRef.current) / 1000))
-          : 0;
-        const studentName =
-          userProfile?.displayName ||
-          currentUser?.displayName ||
-          (currentUser?.email ? currentUser.email.split('@')[0] : 'Student');
-
         const submission = await submitStudentQuizAttempt(runningQuiz.id, {
           answers,
-          timeTakenSeconds: elapsedSec,
-          studentName,
+          attemptId: runningQuiz.attemptId,
         });
 
         const completedQuiz = runningQuiz;
@@ -141,43 +138,68 @@ export default function StudentClassroomView({ mode = 'materials' }) {
       } catch (err) {
         setQuizError(err.message || 'Failed to submit quiz.');
       } finally {
+        submitLock.current = false;
         setSubmittingQuiz(false);
       }
     },
-    [runningQuiz, submittingQuiz, answers, userProfile, currentUser, loadFeed]
+    [runningQuiz, answers, loadFeed]
   );
 
-  // Countdown timer effect for timed quizzes
   useEffect(() => {
-    if (!runningQuiz) return;
-    quizStartTimeRef.current = Date.now();
-  }, [runningQuiz]);
-
-  useEffect(() => {
-    if (!runningQuiz || secondsLeft === null) return;
-    const t = setTimeout(() => {
-      if (secondsLeft <= 1) {
-        setSecondsLeft(0);
-        handleSubmitQuiz(true);
-      } else {
-        setSecondsLeft((prev) => (prev !== null ? prev - 1 : null));
+    if (runningQuiz?.localDeadline == null) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((runningQuiz.localDeadline - performance.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining === 0 && !autoSubmittedRef.current && !submitLock.current) {
+        autoSubmittedRef.current = true;
+        void handleSubmitQuiz(true);
       }
-    }, 1000);
-    return () => clearTimeout(t);
-  }, [runningQuiz, secondsLeft, handleSubmitQuiz]);
+    };
+    const timer = setInterval(tick, 200);
+    return () => clearInterval(timer);
+  }, [runningQuiz, handleSubmitQuiz]);
 
-  const startQuiz = useCallback((quiz) => {
-    setQuizError('');
-    setResultView(null);
-    setRunningQuiz(quiz);
-    setCurrentQIdx(0);
-    setAnswers({});
-    if (quiz.durationMinutes > 0) {
-      setSecondsLeft(quiz.durationMinutes * 60);
-    } else {
-      setSecondsLeft(null);
+  async function startQuiz(quiz) {
+    setStartingQuiz(true);
+    setError('');
+    try {
+      const attempt = await startStudentQuizAttempt(quiz.id);
+      const remainingMs = attempt.deadline === null ? null : Math.max(0, attempt.deadline - attempt.serverNow);
+      autoSubmittedRef.current = false;
+      setQuizError('');
+      setResultView(null);
+      setRunningQuiz({ ...quiz, mcqs: attempt.questions, attemptId: attempt.id, localDeadline: attempt.localDeadline });
+      setCurrentQIdx(0);
+      setAnswers({});
+      setSecondsLeft(remainingMs === null ? null : Math.ceil(remainingMs / 1000));
+    } catch (err) {
+      setError(err.message || 'Failed to start quiz.');
+    } finally {
+      setStartingQuiz(false);
     }
-  }, []);
+  }
+
+  async function joinClassroom(event) {
+    event.preventDefault();
+    setError('');
+    setJoinStatus('');
+    const code = inviteCode.trim();
+    if (/^SQ[\s-]*\d+$/i.test(code)) {
+      setError('That code identifies a quiz. Ask your teacher for the Classroom invite code to join.');
+      return;
+    }
+    setJoining(true);
+    try {
+      await joinStudentClassroom(code);
+      setInviteCode('');
+      setJoinStatus('Classroom joined. Find papers under Teacher Materials and MCQs under Attend Quizzes.');
+      await loadFeed();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setJoining(false);
+    }
+  }
 
   // -------------------------------------------------------------------------
   // Sub-view 1: Reading a Shared Question Paper
@@ -652,9 +674,7 @@ export default function StudentClassroomView({ mode = 'materials' }) {
         </div>
 
         {/* Question Breakdown (if teacher allows showing answers) */}
-        {quiz.showAnswersAfterSubmit !== false &&
-          Array.isArray(submission.questionResults) &&
-          submission.questionResults.length > 0 && (
+        {submission.questionResults?.some(question => question.correctAnswer) && (
             <div className="rounded-2xl bg-[#141011] border border-[rgba(210,170,150,0.18)] p-5 space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#F1E7D8]">
                 Answer Review
@@ -745,11 +765,33 @@ export default function StudentClassroomView({ mode = 'materials' }) {
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-200 flex items-center gap-2">
+        <div role="alert" className="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-200 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
           <span>{error}</span>
         </div>
       )}
+
+      <form onSubmit={joinClassroom} className="flex flex-wrap items-end gap-2">
+        <label className="block text-xs text-[#B9B0A8]">
+          Classroom invite code
+          <input
+            className="mt-1 block rounded-xl border border-white/20 bg-[#1A1113] px-3 py-2 text-white"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            aria-describedby="classroom-invite-help"
+            value={inviteCode}
+            onChange={event => setInviteCode(event.target.value)}
+          />
+        </label>
+        <button type="submit" disabled={joining || !inviteCode.trim()} className="sq-btn-red px-3 py-2 text-xs disabled:opacity-50">
+          Join classroom
+        </button>
+        <span role="status" className="text-xs text-[#19B978]">{joinStatus}</span>
+        <p id="classroom-invite-help" className="basis-full text-xs text-[#B9B0A8]">
+          Get the invite code from your teacher&apos;s Classroom &amp; Marks page.
+        </p>
+      </form>
 
       {isQuizMode ? (
         /* STUDENT QUIZZES LIST */
@@ -824,6 +866,7 @@ export default function StudentClassroomView({ mode = 'materials' }) {
                       <button
                         type="button"
                         onClick={() => startQuiz(quiz)}
+                        disabled={startingQuiz}
                         className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#C91F32] to-[#8E1522] hover:from-[#EF3445] hover:to-[#A31C1B] border border-[#EF3445]/80 text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" />

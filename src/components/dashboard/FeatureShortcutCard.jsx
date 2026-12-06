@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowRight } from 'lucide-react';
 
 /**
@@ -11,7 +10,6 @@ import { ArrowRight } from 'lucide-react';
  * - CO / PO Mapping
  */
 export default function FeatureShortcutCard({
-  id,
   title,
   subtitle,
   icon: Icon,

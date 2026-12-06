@@ -14,6 +14,9 @@ function formatPaperAsText(paper) {
   lines.push(`USN: [                  ]                                                ${paper.subjectCode || 'BCS502'}`);
   lines.push('================================================================================');
   lines.push(paper.university || 'Visvesvaraya Technological University, Belagavi');
+  if (paper.paperMeta?.institutionName) {
+    lines.push([paper.paperMeta.institutionName, paper.paperMeta.institutionLocation].filter(Boolean).join(' | '));
+  }
   lines.push(`${paper.semester || 'Fifth'} Semester B.E./B.Tech. Examination`);
   lines.push(`Course: ${paper.title || 'Computer Networks'} (${paper.subjectCode || 'BCS502'})`);
   lines.push(`Time: ${paper.durationHours || 3} Hours                                                    Max. Marks: ${paper.maxMarks || 100}`);

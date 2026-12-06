@@ -22,6 +22,7 @@ console.warn = function (...args) {
 };
 
 const admin = require('firebase-admin');
+const { applicationDefault, cert, getApp, getApps, initializeApp } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
 const fs = require('fs');
 const path = require('path');
@@ -30,9 +31,10 @@ let isInitialized = false;
 let initError = null;
 
 function initializeFirebaseAdmin() {
-  if (admin.getApps && admin.getApps().length > 0) {
+  if (getApps().some(app => app.name === '[DEFAULT]')) {
     isInitialized = true;
-    return admin.getApp();
+    initError = null;
+    return getApp();
   }
 
   try {
@@ -56,13 +58,14 @@ function initializeFirebaseAdmin() {
 
       if (fs.existsSync(resolvedPath)) {
         const serviceAccount = JSON.parse(fs.readFileSync(resolvedPath, 'utf8'));
-        admin.initializeApp({
-          credential: admin.cert(serviceAccount),
+        const app = initializeApp({
+          credential: cert(serviceAccount),
           projectId: serviceAccount.project_id || process.env.FIREBASE_PROJECT_ID,
         });
         isInitialized = true;
+        initError = null;
         console.log(`[SmartQ Auth] Firebase Admin SDK initialized via file: ${resolvedPath}`);
-        return admin.getApp();
+        return app;
       }
     }
 
@@ -77,8 +80,8 @@ function initializeFirebaseAdmin() {
         privateKey = privateKey.replace(/\\n/g, '\n');
       }
 
-      admin.initializeApp({
-        credential: admin.cert({
+      const app = initializeApp({
+        credential: cert({
           projectId,
           clientEmail,
           privateKey,
@@ -86,19 +89,21 @@ function initializeFirebaseAdmin() {
         projectId,
       });
       isInitialized = true;
+      initError = null;
       console.log(`[SmartQ Auth] Firebase Admin SDK initialized for project: ${projectId}`);
-      return admin.getApp();
+      return app;
     }
 
     // Mode 3: Project ID only with default credentials (e.g. Google Cloud Run or ADC)
     if (projectId) {
-      admin.initializeApp({
-        credential: admin.applicationDefault(),
+      const app = initializeApp({
+        credential: applicationDefault(),
         projectId,
       });
       isInitialized = true;
+      initError = null;
       console.log(`[SmartQ Auth] Firebase Admin SDK initialized via applicationDefault() for: ${projectId}`);
-      return admin.getApp();
+      return app;
     }
 
     throw new Error(

@@ -45,6 +45,7 @@ export function downloadPaperTxt(paper, filename = 'vtu_question_paper.txt') {
   const lines = [
     '================================================================================',
     '                   VISVESVARAYA TECHNOLOGICAL UNIVERSITY, BELAGAVI',
+    ...[paper.paperMeta?.institutionName, paper.paperMeta?.institutionLocation].filter(Boolean),
     `                 ${paper.subjectName || 'Computer Networks'} (${paper.subjectCode || 'BCS502'})`,
     '================================================================================',
     `Time: 3 Hours                                  Max Marks: ${isPractice ? `${paper.attemptMarks || 20} (Practice)` : '100'}`,

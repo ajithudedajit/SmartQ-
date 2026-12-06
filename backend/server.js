@@ -42,7 +42,7 @@ const helmet = require('helmet');
 const multer = require('multer');
 const rateLimit = require('express-rate-limit');
 const { randomUUID: uuidv4 } = require('crypto');
-const { spawn } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 
@@ -51,16 +51,10 @@ const patternService = require('./services/patternService');
 const moduleAggregator = require('./services/moduleAggregator');
 const groqService = require('./services/groqService');
 const losslessIndexService = require('./services/losslessIndexService');
-const retrievalService = require('./services/retrievalService');
-const questionGenerator = require('./services/questionGenerator');
-const validationService = require('./services/validationService');
-const exportService = require('./services/exportService');
 const simpleNotesService = require('./services/simpleNotesService');
 const imageSearchService = require('./services/imageSearchService');
 const firebaseAdmin = require('./services/firebaseAdmin');
 const roleService = require('./services/roleService');
-const studentDataService = require('./services/studentDataService');
-const allocationService = require('./services/allocationService');
 
 // Auth Routes & Middleware
 const authRoutes = require('./routes/authRoutes');
@@ -80,6 +74,23 @@ function detectPython() {
   return 'python';
 }
 const PYTHON_BIN = detectPython();
+let pythonCapabilities;
+
+function getPythonCapabilities() {
+  if (!pythonCapabilities) {
+    pythonCapabilities = new Promise(resolve => {
+      if (!fs.existsSync(PYTHON_SCRIPT) || (process.env.VERCEL && !process.env.PYTHON_BIN)) {
+        resolve({ pythonAvailable: false, ocrAvailable: false });
+        return;
+      }
+      const check = 'import pymupdf; from importlib.util import find_spec; print(any(find_spec(m) for m in ("rapidocr_onnxruntime", "easyocr", "paddleocr")))';
+      execFile(PYTHON_BIN, ['-c', check], { timeout: 2500, windowsHide: true }, (error, stdout) => {
+        resolve({ pythonAvailable: !error, ocrAvailable: !error && stdout.trim().endsWith('True') });
+      });
+    });
+  }
+  return pythonCapabilities;
+}
 
 // ---------------------------------------------------------------------------
 // Temp upload directory
@@ -146,26 +157,7 @@ app.get('/api/student/workspace', verifyFirebaseToken, requireStudent, (req, res
   });
 });
 
-// Student records endpoints (strict per-student data isolation by verified Firebase UID)
-app.get('/api/student/records', verifyFirebaseToken, requireStudent, (req, res) => {
-  const records = studentDataService.getStudentRecords(req.user.uid);
-  res.json({ success: true, records });
-});
-
-app.post('/api/student/records/upload', verifyFirebaseToken, requireStudent, (req, res) => {
-  const record = studentDataService.recordStudentUpload(req.user.uid, req.body);
-  res.json({ success: true, record });
-});
-
-app.post('/api/student/records/notes', verifyFirebaseToken, requireStudent, (req, res) => {
-  const record = studentDataService.recordStudentNotes(req.user.uid, req.body);
-  res.json({ success: true, record });
-});
-
-app.delete('/api/student/records/:id', verifyFirebaseToken, requireStudent, (req, res) => {
-  const success = studentDataService.deleteStudentRecord(req.user.uid, req.params.id);
-  res.json({ success });
-});
+app.use('/api/student/records', require('./routes/studentRecordsRoutes'));
 
 // Rate limit: 30 extraction requests per minute
 const extractLimiter = rateLimit({
@@ -281,20 +273,21 @@ function runPythonExtractor(pdfPath, options = {}, onProgress = null) {
 // Health & Diagnostic Routes
 // ---------------------------------------------------------------------------
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', async (_req, res) => {
   const pythonScriptExists = fs.existsSync(PYTHON_SCRIPT);
   const isVercel = Boolean(process.env.VERCEL);
-  const pythonAvailable = pythonScriptExists && (!isVercel || Boolean(process.env.PYTHON_BIN));
+  const { pythonAvailable, ocrAvailable } = await getPythonCapabilities();
 
   res.json({
     ok: true,
     message: pythonAvailable
-      ? 'SmartQ backend is running with PyMuPDF, RapidOCR, lossless indexing, and Groq AI.'
-      : 'SmartQ backend is running in serverless mode (Groq AI & Classroom active; browser PDF extractor active).',
+      ? 'Python PDF extraction is available.'
+      : 'Python PDF extraction is unavailable. Browser extraction can read embedded text.',
     groqConfigured: groqService.isConfigured(),
     groqModel: groqService.getModel(),
     pythonScript: pythonScriptExists ? 'found' : 'MISSING',
     pythonAvailable,
+    ocrAvailable,
     serverless: isVercel,
     pythonBin: PYTHON_BIN,
     timestamp: new Date().toISOString(),
@@ -367,9 +360,8 @@ app.post('/api/extract', extractLimiter, upload.single('pdf'), async (req, res) 
   }
 
   // On Vercel Node serverless runtime without Python/PyMuPDF, signal browser PDF extractor fallback cleanly
-  const isPythonMissing =
-    (process.env.VERCEL && !process.env.PYTHON_BIN) || !fs.existsSync(PYTHON_SCRIPT);
-  if (isPythonMissing) {
+  const { pythonAvailable } = await getPythonCapabilities();
+  if (!pythonAvailable) {
     cleanup();
     return res.status(501).json({
       error: 'PYTHON_UNAVAILABLE',
@@ -513,231 +505,7 @@ app.post('/api/modules/taught-portions', (req, res) => {
   }
 });
 
-// ---------------------------------------------------------------------------
-// Long-Answer Question Paper Generation Routes (Teacher Only)
-// ---------------------------------------------------------------------------
-
-app.post('/api/generate/paper', verifyFirebaseToken, requireTeacher, async (req, res) => {
-  try {
-    const {
-      normalizedDoc,
-      patternId = 'vtu_pattern_BCS502_2022_corrected',
-      mode = 'module_practice',
-      assessmentType,
-      allocationMode,
-      questionParts = [],
-      selectedModules = [1],
-      questionModuleMapping = {},
-      taughtPortions = {},
-      marksConfig = {},
-      history = [],
-      allowOfflineFallback = false,
-      subjectCode,
-      subjectName,
-      paperMeta,
-    } = req.body;
-
-    if (!normalizedDoc) {
-      return res.status(400).json({ error: 'Missing normalizedDoc in request body.' });
-    }
-
-    const paper = await questionGenerator.generatePaper({
-      normalizedDoc,
-      patternId,
-      mode,
-      assessmentType: assessmentType || (mode === 'ia2' ? 'ia2' : mode === 'ia' ? 'ia1' : mode),
-      allocationMode,
-      questionParts,
-      selectedModules,
-      questionModuleMapping,
-      taughtPortions,
-      marksConfig,
-      history,
-      allowOfflineFallback,
-      subjectCode,
-      subjectName,
-      paperMeta,
-    });
-
-    res.json({ success: true, paper });
-  } catch (err) {
-    console.error('[generate paper error]', err.message);
-    res.status(400).json({ error: err.message });
-  }
-});
-
-app.post('/api/allocation/config', verifyFirebaseToken, requireTeacher, (req, res) => {
-  try {
-    const { assessmentType = 'practice', availableModules = [1], options = {} } = req.body;
-    const config = allocationService.getAllocationConfig(assessmentType, availableModules, options);
-    res.json({ success: true, config });
-  } catch (err) {
-    console.error('[allocation config error]', err.message);
-    res.status(400).json({ error: err.message });
-  }
-});
-
-app.post('/api/allocation/topics', verifyFirebaseToken, requireTeacher, (req, res) => {
-  try {
-    const { normalizedDoc, allowedModules = [1] } = req.body;
-    const topics = allocationService.getTopicsForAllowedModules(normalizedDoc, allowedModules);
-    res.json({ success: true, topics });
-  } catch (err) {
-    console.error('[allocation topics error]', err.message);
-    res.status(400).json({ error: err.message });
-  }
-});
-
-app.post('/api/generate/replace-question', verifyFirebaseToken, requireTeacher, async (req, res) => {
-  try {
-    const {
-      paper,
-      questionNumber,
-      partLabel,
-      normalizedDoc,
-      patternId = 'vtu_pattern_BCS502_2022_corrected',
-      history = [],
-      allowOfflineFallback = false,
-    } = req.body;
-
-    if (!paper || !questionNumber || !normalizedDoc) {
-      return res.status(400).json({ error: 'Missing paper, questionNumber, or normalizedDoc.' });
-    }
-
-    const updatedPaper = await questionGenerator.replaceQuestion({
-      paper,
-      questionNumber: Number(questionNumber),
-      partLabel,
-      normalizedDoc,
-      patternId,
-      history,
-      allowOfflineFallback,
-    });
-
-    res.json({ success: true, paper: updatedPaper });
-  } catch (err) {
-    console.error('[replace question error]', err.message);
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// ---------------------------------------------------------------------------
-// MCQ Generation Routes (Teacher Only)
-// ---------------------------------------------------------------------------
-
-app.post('/api/generate/mcq', verifyFirebaseToken, requireTeacher, async (req, res) => {
-  try {
-    const {
-      normalizedDoc,
-      count = 20,
-      selectedModules = [],
-      taughtPortions = {},
-      history = [],
-      allowOfflineFallback = false,
-    } = req.body;
-
-    if (!normalizedDoc) {
-      return res.status(400).json({ error: 'Missing normalizedDoc in request body.' });
-    }
-
-    const mcqSet = await questionGenerator.generateMCQs({
-      normalizedDoc,
-      count: Number(count),
-      selectedModules,
-      taughtPortions,
-      history,
-      allowOfflineFallback,
-    });
-
-    res.json({ success: true, mcqSet });
-  } catch (err) {
-    console.error('[generate mcq error]', err.message);
-    res.status(400).json({ error: err.message });
-  }
-});
-
-app.post('/api/generate/replace-mcq', verifyFirebaseToken, requireTeacher, async (req, res) => {
-  try {
-    const {
-      mcqSet,
-      mcqIndex,
-      normalizedDoc,
-      history = [],
-      allowOfflineFallback = false,
-    } = req.body;
-
-    if (!mcqSet || mcqIndex === undefined || !normalizedDoc) {
-      return res.status(400).json({ error: 'Missing mcqSet, mcqIndex, or normalizedDoc.' });
-    }
-
-    const updatedSet = await questionGenerator.replaceMCQ({
-      mcqSet,
-      mcqIndex: Number(mcqIndex),
-      normalizedDoc,
-      history,
-      allowOfflineFallback,
-    });
-
-    res.json({ success: true, mcqSet: updatedSet });
-  } catch (err) {
-    console.error('[replace mcq error]', err.message);
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// ---------------------------------------------------------------------------
-// Validation & Export Routes (Teacher Only)
-// ---------------------------------------------------------------------------
-
-app.post('/api/validate/paper', verifyFirebaseToken, requireTeacher, (req, res) => {
-  try {
-    const { paper, options } = req.body;
-    const result = validationService.validateQuestionPaper(paper, options);
-    res.json({ success: true, validation: result });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-app.post('/api/export/paper', verifyFirebaseToken, requireTeacher, (req, res) => {
-  try {
-    const { paper, format = 'txt' } = req.body;
-    if (!paper) {
-      return res.status(400).json({ error: 'Missing paper in request body.' });
-    }
-
-    if (format === 'txt') {
-      const text = exportService.formatPaperAsText(paper);
-      res.setHeader('Content-Type', 'text/plain;charset=utf-8');
-      res.setHeader('Content-Disposition', `attachment; filename="${paper.subjectCode || 'paper'}.txt"`);
-      return res.send(text);
-    }
-
-    return res.json({ success: true, paper });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.post('/api/export/mcq', verifyFirebaseToken, requireTeacher, (req, res) => {
-  try {
-    const { mcqSet, format = 'txt' } = req.body;
-    if (!mcqSet) {
-      return res.status(400).json({ error: 'Missing mcqSet in request body.' });
-    }
-
-    if (format === 'txt') {
-      const text = exportService.formatMCQsAsText(mcqSet);
-      res.setHeader('Content-Type', 'text/plain;charset=utf-8');
-      res.setHeader('Content-Disposition', `attachment; filename="smartq_mcqs.txt"`);
-      return res.send(text);
-    }
-
-    return res.json({ success: true, mcqSet });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.use('/api', require('./routes/assessmentRoutes'));
 
 // ---------------------------------------------------------------------------
 // Simple Notes Generation Routes (Textbook-style conceptual notes)
@@ -820,7 +588,8 @@ app.use((err, _req, res, _next) => {
     return res.status(400).json({ error: `Upload error: ${err.message}` });
   }
   if (err) {
-    return res.status(400).json({ error: err.message });
+    const status = err.status || 500;
+    return res.status(status).json({ error: status === 500 ? 'The server could not complete this request.' : err.message });
   }
   _next();
 });

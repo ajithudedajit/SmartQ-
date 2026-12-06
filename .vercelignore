@@ -4,6 +4,7 @@ dist-ssr
 backend/node_modules
 backend/venv
 backend/uploads
+backend/data
 backend/python/test_artifacts
 backend/**/__pycache__
 .env

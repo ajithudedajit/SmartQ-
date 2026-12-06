@@ -27,6 +27,33 @@ const allocationService = require('./allocationService');
 /**
  * Helper to match question part configuration from questionParts array.
  */
+function generationFailure(code, message, cause) {
+  const status = code === 'INSUFFICIENT_SOURCE' ? 422 : 503;
+  return Object.assign(new Error(message, { cause }), { code, status });
+}
+
+function providerFailure(cause) {
+  return generationFailure('AI_GENERATION_FAILED', 'AI generation failed. Please try again.', cause);
+}
+
+function providerUnavailable() {
+  return generationFailure('AI_UNAVAILABLE', 'AI generation is unavailable. Check the server provider configuration.');
+}
+
+function groundedExcerpt(source, proposed) {
+  const sources = (Array.isArray(source) ? source : [source])
+    .map(text => String(text || '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  const candidate = String(proposed || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (candidate) {
+    for (const passage of sources) {
+      const start = passage.toLowerCase().indexOf(candidate);
+      if (start >= 0) return passage.slice(start, start + Math.min(candidate.length, 240));
+    }
+  }
+  return sources[0]?.slice(0, 160) || '';
+}
+
 function findPartConfig(questionParts, qNum, lbl) {
   if (!Array.isArray(questionParts) || questionParts.length === 0) return null;
   const targetKey = `${qNum}${lbl}`.toLowerCase();
@@ -554,7 +581,7 @@ async function generateIAPaper({
             pageNumbers: usedPageNumbers,
             sectionId: targetSecId,
             chunkIds: targetChunkIds,
-            excerpt: p.evidenceSnippet || (matchedSec?.sourceText || '').slice(0, 160).trim(),
+            excerpt: groundedExcerpt(matchedSec?.sourceText || matchedSec?.content, p.evidenceSnippet),
           };
 
           const detectedBloom = determineBloomLevel(cleanText, m, bl);
@@ -572,7 +599,7 @@ async function generateIAPaper({
             programOutcome: detectedPO,
             po: detectedPO,
             mappingProvenance: 'Curriculum Specification',
-            evidenceSnippet: p.evidenceSnippet || evidence.excerpt,
+            evidenceSnippet: evidence.excerpt,
             sourcePages: usedPageNumbers,
             provenance: {
               questionPart: `${qNum}${label}`,
@@ -650,7 +677,7 @@ async function generateIAPaper({
 
             if (!retrieval.sufficient) {
               if (!offlineOnly && !allowOfflineFallback) {
-                throw new Error(retrieval.reason);
+                throw generationFailure('INSUFFICIENT_SOURCE', retrieval.reason);
               }
             }
 
@@ -696,7 +723,7 @@ async function generateIAPaper({
               pageNumbers: usedPages,
               sectionId: targetSecId,
               chunkIds: targetChunkIds,
-              excerpt: subpartRes.evidenceSnippet || retrieval.sourceEvidence[0]?.excerpt || (retrieval.combinedText || '').slice(0, 160).trim(),
+              excerpt: groundedExcerpt(retrieval.sections?.map(section => section.sourceText || section.content), subpartRes.evidenceSnippet),
             };
 
             const detectedBloom = determineBloomLevel(subpartRes.questionText, mark, bloomLevel);
@@ -714,7 +741,7 @@ async function generateIAPaper({
               programOutcome: detectedPO,
               po: detectedPO,
               mappingProvenance: 'Curriculum Specification',
-              evidenceSnippet: subpartRes.evidenceSnippet || evidence.excerpt,
+              evidenceSnippet: evidence.excerpt,
               sourcePages: usedPages,
               provenance: {
                 questionPart: `${qNum}${label}`,
@@ -791,7 +818,7 @@ async function generateIAPaper({
               pageNumbers: usedPageNumbers,
               sectionId: targetSecId,
               chunkIds: targetChunkIds,
-              excerpt: subpartRes.evidenceSnippet || secText.slice(0, 160).trim(),
+              excerpt: groundedExcerpt(secText, subpartRes.evidenceSnippet),
             };
 
             const detectedBloom = determineBloomLevel(subpartRes.questionText, mark, bloomLevel);
@@ -809,7 +836,7 @@ async function generateIAPaper({
               programOutcome: detectedPO,
               po: detectedPO,
               mappingProvenance: 'Curriculum Specification',
-              evidenceSnippet: subpartRes.evidenceSnippet || evidence.excerpt,
+              evidenceSnippet: evidence.excerpt,
               sourcePages: usedPageNumbers,
               provenance: {
                 questionPart: `${qNum}${label}`,
@@ -824,13 +851,13 @@ async function generateIAPaper({
         } catch (groqErr) {
           console.error(`[Groq AI IA Error] Failed for Q${qNum}(${label}):`, groqErr.message);
           if (!offlineOnly && !allowOfflineFallback) {
-            throw new Error(`AI generation failed for Q${qNum}(${label}): ${groqErr.message}. (Backup questions disabled)`);
+            throw groqErr.code === 'INSUFFICIENT_SOURCE' ? groqErr : providerFailure(groqErr);
           }
         }
 
         if (!generatedPart) {
           if (!offlineOnly && !allowOfflineFallback) {
-            throw new Error(`AI generation failed for Q${qNum}(${label}). Backup questions have been disabled.`);
+            throw groqService.isConfigured() ? providerFailure() : providerUnavailable();
           }
           const det = generateDeterministicQuestion(partMod, qNum, [mark], pValidSecs, index.documentId, questionParts);
           const dp = det.parts[0];
@@ -876,7 +903,7 @@ async function generateIAPaper({
     // Deterministic fallback for automated offline test mode
     if (parts.length === 0) {
       if (!offlineOnly && !allowOfflineFallback) {
-        throw new Error(`AI generation failed for Q${qNum}. Backup questions have been disabled.`);
+        throw groqService.isConfigured() ? providerFailure() : providerUnavailable();
       }
       for (let pIdx = 0; pIdx < partLabels.length; pIdx++) {
         const label = partLabels[pIdx];
@@ -1098,7 +1125,7 @@ async function generatePaper({
   for (const modNum of modulesToProcess) {
     const check = retrievalService.checkNotesSufficiency(index, modNum);
     if (!check.sufficient && !allowOfflineFallback) {
-      throw new Error(check.reason);
+      throw generationFailure('INSUFFICIENT_SOURCE', check.reason);
     }
   }
 
@@ -1249,7 +1276,7 @@ async function generatePaper({
                 pageNumbers: usedPageNumbers,
                 sectionId: targetSecId,
                 chunkIds: targetChunkIds,
-                excerpt: p.evidenceSnippet || (matchedSec?.sourceText || '').slice(0, 160).trim(),
+                excerpt: groundedExcerpt(matchedSec?.sourceText || matchedSec?.content, p.evidenceSnippet),
               };
 
               usedSecIdsInQ.push(targetSecId);
@@ -1270,7 +1297,7 @@ async function generatePaper({
                 programOutcome: detectedPO,
                 po: detectedPO,
                 mappingProvenance: 'Groq AI Lossless',
-                evidenceSnippet: p.evidenceSnippet || evidence.excerpt,
+                evidenceSnippet: evidence.excerpt,
                 sourcePages: usedPageNumbers,
                 provenance: {
                   questionPart: `${qNum}${label}`,
@@ -1295,7 +1322,7 @@ async function generatePaper({
             if (offlineOnly) {
               // Only allow deterministic fallback when offlineOnly is explicitly true
             } else {
-              throw new Error(`AI Generation Failed: ${groqErr.message}. Backup questions have been disabled.`);
+              throw providerFailure(groqErr);
             }
           }
         }
@@ -1333,7 +1360,7 @@ async function generatePaper({
 
               if (!retrieval.sufficient) {
                 if (!offlineOnly && !allowOfflineFallback) {
-                  throw new Error(retrieval.reason);
+                  throw generationFailure('INSUFFICIENT_SOURCE', retrieval.reason);
                 }
               }
 
@@ -1378,7 +1405,7 @@ async function generatePaper({
                 pageNumbers: usedPageNumbers,
                 sectionId: targetSecId,
                 chunkIds: targetChunkIds,
-                excerpt: subpartRes.evidenceSnippet || retrieval.sourceEvidence[0]?.excerpt || (retrieval.combinedText || '').slice(0, 160).trim(),
+                excerpt: groundedExcerpt(retrieval.sections?.map(section => section.sourceText || section.content), subpartRes.evidenceSnippet),
               };
               usedSecIdsInQ.push(targetSecId);
             } else {
@@ -1413,7 +1440,7 @@ async function generatePaper({
                 pageNumbers: usedPageNumbers,
                 sectionId: targetSecId,
                 chunkIds: [chk.chunkId],
-                excerpt: subpartRes.evidenceSnippet || secText.slice(0, 160).trim(),
+                excerpt: groundedExcerpt(secText, subpartRes.evidenceSnippet),
               };
               usedSecIdsInQ.push(targetSecId);
             }
@@ -1433,7 +1460,7 @@ async function generatePaper({
               programOutcome: detectedPO,
               po: detectedPO,
               mappingProvenance: 'Groq AI Lossless',
-              evidenceSnippet: subpartRes.evidenceSnippet || evidence.excerpt,
+              evidenceSnippet: evidence.excerpt,
               sourcePages: usedPageNumbers,
               provenance: {
                 questionPart: `${qNum}${label}`,
@@ -1457,7 +1484,7 @@ async function generatePaper({
         } catch (groqErr) {
           console.warn(`[Groq AI subpart generation failed for Q${qNum}]:`, groqErr.message);
           if (!allowOfflineFallback && !offlineOnly) {
-            throw groqErr;
+            throw groqErr.code === 'INSUFFICIENT_SOURCE' ? groqErr : providerFailure(groqErr);
           }
         }
       }
@@ -1465,7 +1492,7 @@ async function generatePaper({
       // Offline deterministic fallback
       if (parts.length === 0) {
         if (!offlineOnly) {
-          throw new Error('AI Question Generation failed. Backup questions have been disabled.');
+          throw groqService.isConfigured() ? providerFailure() : providerUnavailable();
         }
         const det = generateDeterministicQuestion(modNum, qNum, partMarks, modObj?.sections, index.documentId, questionParts);
         parts = det.parts;
@@ -1745,7 +1772,7 @@ async function replaceQuestion({
           programOutcome: repPO,
           po: repPO,
           mappingProvenance: 'Groq AI Grounded',
-          evidenceSnippet: subpartRes.evidenceSnippet || '',
+          evidenceSnippet: groundedExcerpt(secText, subpartRes.evidenceSnippet),
           sourcePages: usedChunkPages,
           sourceEvidence: [
             {
@@ -1755,7 +1782,7 @@ async function replaceQuestion({
               pageNumbers: usedChunkPages,
               sectionId: targetSec.sectionId,
               chunkIds: (targetSec.chunks || []).map(c => c.chunkId),
-              excerpt: subpartRes.evidenceSnippet || (secText.slice(0, 180).trim()),
+              excerpt: groundedExcerpt(secText, subpartRes.evidenceSnippet),
             },
           ],
         });
@@ -1771,13 +1798,13 @@ async function replaceQuestion({
         newParts = generatedParts;
       }
     } catch (err) {
-      if (!allowOfflineFallback) throw err;
+      if (!allowOfflineFallback) throw providerFailure(err);
     }
   }
 
   if (!newParts) {
     if (!groqService.isConfigured() && !allowOfflineFallback) {
-      throw new Error('Groq AI is not configured in backend/.env.');
+      throw providerUnavailable();
     }
     const det = generateDeterministicQuestion(modNum, questionNumber, partMarks, modObj?.sections, index.documentId);
     newParts = det.parts;
@@ -2049,7 +2076,7 @@ async function generateMCQs({
   for (const m of targetMods) {
     const check = retrievalService.checkNotesSufficiency(index, m);
     if (!check.sufficient && !allowOfflineFallback) {
-      throw new Error(check.reason);
+      throw generationFailure('INSUFFICIENT_SOURCE', check.reason);
     }
   }
 
@@ -2139,6 +2166,8 @@ async function generateMCQs({
             item = generateDistinctTechnicalMCQ(batchChunks[0] || targetSec, targetModId, generated);
           }
 
+          const source = batchChunks.length ? batchChunks.map(chunk => chunk.text || chunk.sourceText) : targetSec.sourceText || targetSec.content;
+          item.evidenceSnippet = groundedExcerpt(source, item.evidenceSnippet);
           item.sourceEvidence = [
             {
               documentId: index.documentId,
@@ -2147,7 +2176,7 @@ async function generateMCQs({
               pageNumbers: usedPages,
               sectionId: batchChunks[0]?.sectionId || targetSec.sectionId || `sec-m${targetModId}-1`,
               chunkIds: batchChunks.map(c => c.chunkId),
-              excerpt: item.evidenceSnippet || secText.slice(0, 160).trim(),
+              excerpt: item.evidenceSnippet,
             },
           ];
           generated.push(item);
@@ -2172,17 +2201,13 @@ async function generateMCQs({
       });
     } catch (groqErr) {
       console.error('[Groq MCQ Error]:', groqErr.message);
-      if (offlineOnly) {
-        // Only allow fallback in offlineOnly mock mode
-      } else {
-        throw new Error(`AI MCQ Generation Failed: ${groqErr.message}. (Backup questions disabled)`);
-      }
+      throw providerFailure(groqErr);
     }
   }
 
   if (mcqs.length === 0) {
     if (!offlineOnly) {
-      throw new Error('AI MCQ Generation failed. Backup questions have been disabled.');
+      throw groqService.isConfigured() ? providerFailure() : providerUnavailable();
     }
 
     // Deterministic fallback generator distributed across entire notes
@@ -2199,6 +2224,7 @@ async function generateMCQs({
       const technicalMCQ = generateDistinctTechnicalMCQ(targetChunk, targetChunk.moduleId || 1, mcqs);
       mcqs.push({
         ...technicalMCQ,
+        evidenceSnippet: groundedExcerpt(targetChunk.text || targetChunk.sourceText, technicalMCQ.evidenceSnippet),
         questionNumber: i,
         sourceEvidence: [
           {
@@ -2208,7 +2234,7 @@ async function generateMCQs({
             pageNumbers: chunkPages,
             sectionId: targetChunk.chunkId || `sec-m1-1`,
             chunkIds: [targetChunk.chunkId],
-            excerpt: technicalMCQ.evidenceSnippet || (targetChunk.text || '').slice(0, 160).trim(),
+            excerpt: groundedExcerpt(targetChunk.text || targetChunk.sourceText, technicalMCQ.evidenceSnippet),
           },
         ],
       });
@@ -2291,7 +2317,7 @@ async function replaceMCQ({
         existingMCQs: otherMCQs,
       });
     } catch (err) {
-      if (!allowOfflineFallback) throw err;
+      if (!allowOfflineFallback) throw providerFailure(err);
     }
   }
 
@@ -2304,6 +2330,7 @@ async function replaceMCQ({
       replacement = generateDistinctTechnicalMCQ(sec, modNum, otherActiveMCQs);
     }
     replacement.questionNumber = oldMCQ.questionNumber;
+    replacement.evidenceSnippet = groundedExcerpt(secText, replacement.evidenceSnippet);
     replacement.sourceEvidence = [
       {
         documentId: index.documentId,
@@ -2312,7 +2339,7 @@ async function replaceMCQ({
         pageNumbers: chunkPages,
         sectionId: sec.sectionId || `sec-m${modNum}-1`,
         chunkIds: chunkIds,
-        excerpt: replacement.evidenceSnippet || '',
+        excerpt: replacement.evidenceSnippet,
       },
     ];
     updatedSet.mcqs[mcqIndex] = replacement;
@@ -2321,6 +2348,7 @@ async function replaceMCQ({
     updatedSet.mcqs[mcqIndex] = {
       ...oldMCQ,
       ...fallback,
+      evidenceSnippet: groundedExcerpt(secText, fallback.evidenceSnippet),
       questionNumber: oldMCQ.questionNumber,
       sourceEvidence: [
         {
@@ -2330,12 +2358,12 @@ async function replaceMCQ({
           pageNumbers: chunkPages,
           sectionId: sec.sectionId || `sec-m${modNum}-1`,
           chunkIds: chunkIds,
-          excerpt: fallback.evidenceSnippet || '',
+          excerpt: groundedExcerpt(secText, fallback.evidenceSnippet),
         },
       ],
     };
   } else {
-    throw new Error('Failed to replace MCQ: Groq AI service unavailable.');
+    throw groqService.isConfigured() ? providerFailure() : providerUnavailable();
   }
 
   updatedSet.validation = validationService.validateMCQs(updatedSet.mcqs);

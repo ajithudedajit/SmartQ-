@@ -13,7 +13,7 @@
  *   #090808, #120D0D, #171313, #3B1016, #C91F32, #EF3445, #F1E7D8, #B9B0A8
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Mail,
   Lock,
@@ -28,7 +28,6 @@ import {
   CheckCircle2,
   RotateCcw,
   KeyRound,
-  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -44,7 +43,6 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [resetEmailSent, setResetEmailSent] = useState(false);
 
   const {
     loginWithEmail,
@@ -62,7 +60,6 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
   const switchMode = (newMode) => {
     setAuthError(null);
     setAuthNotice(null);
-    setResetEmailSent(false);
     setEmail('');
     setPassword('');
     setConfirmPassword('');
@@ -85,7 +82,6 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
       try {
         setSubmitting(true);
         await sendPasswordReset(email);
-        setResetEmailSent(true);
       } catch {
         // handled in context
       } finally {
@@ -204,9 +200,9 @@ export default function AuthView({ initialMode = 'teacher', onReturnHome }) {
       </header>
 
       {/* Main Form Centerpiece */}
-      <main className="flex-1 flex items-center justify-center p-3 sm:p-8 relative">
+      <main className="flex-1 flex items-center justify-center p-3 sm:p-8 relative overflow-hidden">
         {/* Subtle Ambient Radial Lighting */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[350px] bg-[#C91F32]/10 blur-[110px] pointer-events-none rounded-full" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[500px] h-[350px] bg-[#C91F32]/10 blur-[110px] pointer-events-none rounded-full" />
 
         <div className="w-full max-w-md relative z-10">
           {/* Main Auth Card */}

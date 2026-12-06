@@ -18,7 +18,6 @@ import {
   Loader2,
   FileText,
   ArrowRight,
-  HelpCircle,
   Send,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -72,11 +71,13 @@ export default function GeneratedQuestionsView({
           badgeText: `Q${q.questionNumber}${sub.partLabel}`,
           text: sub.text,
           marks: sub.marks || 8,
-          moduleNumber: q.moduleNumber || 1,
+          moduleNumber: sub.moduleNumber || q.moduleNumber || 1,
           co: sub.co || 'CO1',
           po: sub.po || 'PO1',
           bloomLevel: sub.bloomLevel || 'L2',
           evidenceSnippet: sub.evidenceSnippet || '',
+          sourceEvidence: sub.sourceEvidence || [],
+          sourcePages: sub.sourcePages || [],
         });
       });
     } else {
@@ -93,6 +94,8 @@ export default function GeneratedQuestionsView({
         po: q.po || 'PO1',
         bloomLevel: q.bloomLevel || 'L2',
         evidenceSnippet: q.evidenceSnippet || '',
+        sourceEvidence: q.sourceEvidence || [],
+        sourcePages: q.sourcePages || [],
       });
     }
   });
@@ -304,15 +307,21 @@ export default function GeneratedQuestionsView({
                         <span className="px-2.5 py-0.5 rounded-md bg-[#2E1015] text-[#EF3445] border border-[#C91F32]/50 font-bold">
                           Bloom {item.bloomLevel}
                         </span>
-                        {item.evidenceSnippet && (
-                          <span
-                            className="hidden lg:inline-block max-w-[280px] truncate text-[10px] text-[#B9B0A8]/60 italic font-mono"
-                            title={item.evidenceSnippet}
-                          >
-                            Ref: {item.evidenceSnippet}
-                          </span>
-                        )}
                       </div>
+                      {(item.evidenceSnippet || item.sourceEvidence.length > 0) && (
+                        <details className="mt-3 text-xs text-[#B9B0A8]">
+                          <summary className="cursor-pointer text-[#F1E7D8]">View supporting passage</summary>
+                          {(item.sourceEvidence.length ? item.sourceEvidence : [{ excerpt: item.evidenceSnippet, pageNumbers: item.sourcePages }]).map((source, index) => (
+                            <figure key={source.sectionId || index} className="mt-2 border-l-2 border-[#EF3445] pl-3">
+                              <figcaption className="font-semibold">
+                                {source.topic || 'Source notes'}
+                                {source.pageNumbers?.length > 0 && ' | Page ' + source.pageNumbers.join(', ')}
+                              </figcaption>
+                              <blockquote className="mt-1 whitespace-pre-wrap">{source.excerpt || item.evidenceSnippet}</blockquote>
+                            </figure>
+                          ))}
+                        </details>
+                      )}
                     </>
                   )}
                 </div>

@@ -5,7 +5,7 @@
  */
 import { useRef, useState } from 'react';
 import { Upload, FileText, CheckCircle2, ShieldCheck, AlertCircle } from 'lucide-react';
-import { validatePdfFile } from '../lib/browserExtractor';
+import { validatePdfFile } from '../lib/pdfValidation';
 
 export default function UploadZone({ onFile }) {
   const [dragOver, setDragOver] = useState(false);

@@ -31,3 +31,6 @@ serviceAccountKey.json
 
 .vercel
 .env*
+backend/data/*.json
+backend/data/legacy/
+backend/data/*.sqlite*

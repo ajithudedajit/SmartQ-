@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { BookMarked, Check, ChevronDown, ArrowRight, Sparkles } from 'lucide-react';
 
 /**

@@ -7,57 +7,17 @@
 
 'use strict';
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-
-const DATA_DIR = process.env.VERCEL
-  ? path.join(os.tmpdir(), 'smartq-data')
-  : path.resolve(__dirname, '../data');
-const STORAGE_FILE = path.resolve(DATA_DIR, 'student_records.json');
-
-// In-memory cache for fast lookups
-let recordsStore = {};
-
-function initStorage() {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    if (fs.existsSync(STORAGE_FILE)) {
-      const raw = fs.readFileSync(STORAGE_FILE, 'utf8');
-      recordsStore = JSON.parse(raw) || {};
-    } else {
-      recordsStore = {};
-      fs.writeFileSync(STORAGE_FILE, JSON.stringify(recordsStore, null, 2), 'utf8');
-    }
-  } catch (err) {
-    console.error('[studentDataService] Storage init error:', err.message);
-    recordsStore = {};
-  }
-}
-
-function persistStore() {
-  try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-    }
-    fs.writeFileSync(STORAGE_FILE, JSON.stringify(recordsStore, null, 2), 'utf8');
-  } catch (err) {
-    console.error('[studentDataService] Persist error:', err.message);
-  }
-}
-
-// Initialize on module load
-initStorage();
+const { createPersistentStore } = require('./persistentStore');
+const storage = createPersistentStore('student_records', {}, { perUser: true, defaultUser: 'guest' });
 
 /**
  * Get all records owned by a student UID.
  * @param {string} studentUid - Verified Firebase UID
  */
 function getStudentRecords(studentUid) {
+  const recordsStore = storage.load();
   if (!studentUid) return { uploads: [], notes: [], activities: [] };
-  const userBucket = recordsStore[studentUid] || { uploads: [], notes: [], activities: [] };
+  const userBucket = Object.hasOwn(recordsStore, studentUid) ? recordsStore[studentUid] : { uploads: [], notes: [], activities: [] };
   return {
     uploads: [...(userBucket.uploads || [])],
     notes: [...(userBucket.notes || [])],
@@ -71,10 +31,11 @@ function getStudentRecords(studentUid) {
  * @param {Object} uploadMeta - { filename, fileSize, pageCount, subjectCode, subjectName, moduleCount }
  */
 function recordStudentUpload(studentUid, uploadMeta) {
+  const recordsStore = storage.load();
   if (!studentUid) throw new Error('studentUid is required.');
 
-  if (!recordsStore[studentUid]) {
-    recordsStore[studentUid] = { uploads: [], notes: [], activities: [] };
+  if (!Object.hasOwn(recordsStore, studentUid)) {
+    Object.defineProperty(recordsStore, studentUid, { value: { uploads: [], notes: [], activities: [] }, enumerable: true });
   }
 
   const record = {
@@ -103,7 +64,7 @@ function recordStudentUpload(studentUid, uploadMeta) {
   };
   recordsStore[studentUid].activities = [activity, ...(recordsStore[studentUid].activities || [])].slice(0, 30);
 
-  persistStore();
+  storage.save();
   return record;
 }
 
@@ -113,10 +74,11 @@ function recordStudentUpload(studentUid, uploadMeta) {
  * @param {Object} notesMeta - { topicCount, subjectCode, subjectName, topics }
  */
 function recordStudentNotes(studentUid, notesMeta) {
+  const recordsStore = storage.load();
   if (!studentUid) throw new Error('studentUid is required.');
 
-  if (!recordsStore[studentUid]) {
-    recordsStore[studentUid] = { uploads: [], notes: [], activities: [] };
+  if (!Object.hasOwn(recordsStore, studentUid)) {
+    Object.defineProperty(recordsStore, studentUid, { value: { uploads: [], notes: [], activities: [] }, enumerable: true });
   }
 
   const record = {
@@ -142,7 +104,7 @@ function recordStudentNotes(studentUid, notesMeta) {
   };
   recordsStore[studentUid].activities = [activity, ...(recordsStore[studentUid].activities || [])].slice(0, 30);
 
-  persistStore();
+  storage.save();
   return record;
 }
 
@@ -151,9 +113,10 @@ function recordStudentNotes(studentUid, notesMeta) {
  * Validates ownership before deletion.
  */
 function deleteStudentRecord(studentUid, recordId) {
+  const recordsStore = storage.load();
   if (!studentUid || !recordId) return false;
+  if (!Object.hasOwn(recordsStore, studentUid)) return false;
   const userBucket = recordsStore[studentUid];
-  if (!userBucket) return false;
 
   const initialUploadLen = userBucket.uploads.length;
   userBucket.uploads = userBucket.uploads.filter((r) => r.id !== recordId);
@@ -162,13 +125,13 @@ function deleteStudentRecord(studentUid, recordId) {
   userBucket.notes = userBucket.notes.filter((r) => r.id !== recordId);
 
   const modified = userBucket.uploads.length !== initialUploadLen || userBucket.notes.length !== initialNotesLen;
-  if (modified) persistStore();
+  if (modified) storage.save();
   return modified;
 }
 
 module.exports = {
-  getStudentRecords,
-  recordStudentUpload,
-  recordStudentNotes,
-  deleteStudentRecord,
+  getStudentRecords: storage.wrap(getStudentRecords),
+  recordStudentUpload: storage.wrap(recordStudentUpload),
+  recordStudentNotes: storage.wrap(recordStudentNotes),
+  deleteStudentRecord: storage.wrap(deleteStudentRecord),
 };

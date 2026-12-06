@@ -1,4 +1,3 @@
-import React from 'react';
 import { FileText, BookOpen, FilePlus, Target, Share2, Layers, Inbox, Award } from 'lucide-react';
 import DashboardHero from './DashboardHero';
 import FeatureShortcutCard from './FeatureShortcutCard';
@@ -18,9 +17,6 @@ export default function SmartQDashboard({
   onNavigate,
   file,
   normalizedDoc,
-  result,
-  hasExtraction,
-  hasQuestions,
   userRole = 'teacher',
 }) {
   const isStudent = userRole === 'student';

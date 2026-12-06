@@ -1,4 +1,3 @@
-import React from 'react';
 import { Sliders, Zap, Loader2, ChevronDown } from 'lucide-react';
 
 /**
@@ -43,17 +42,17 @@ export default function ExtractionEngineParameters({
           >
             <option value="backend">Backend Python (PyMuPDF + OCR)</option>
             <option value="browser">Browser PDF.js (Client Only)</option>
-            <option value="compare">Dual Comparison Mode</option>
+            <option value="compare">Compare Python and browser</option>
           </select>
           <ChevronDown className="w-3.5 h-3.5 text-[#B9B0A8] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none stroke-[2]" />
         </div>
         <p className="text-[11px] text-[#8E827A] leading-relaxed font-sans">
           {extractionMode === 'backend' &&
-            'Fastest & most accurate. Handles multi-column layouts and scans.'}
+            'Uses text extraction and OCR when the Python service is available.'}
           {extractionMode === 'browser' &&
-            'Runs completely in-browser without sending PDF to backend.'}
+            'Reads embedded text without uploading the PDF. Extracted text is sent for module normalization.'}
           {extractionMode === 'compare' &&
-            'Executes both pipelines and computes Word Error Rate / CER differences.'}
+            'Runs both extractors and compares page text and word counts.'}
         </p>
       </div>
 
@@ -88,7 +87,7 @@ export default function ExtractionEngineParameters({
             type="checkbox"
             checked={skipOcr}
             onChange={(e) => onSkipOcrChange && onSkipOcrChange(e.target.checked)}
-            disabled={extracting}
+            disabled={extracting || extractionMode === 'browser'}
             className="w-4 h-4 rounded border-[#382628] bg-[#0B0808] text-[#EF3445] focus:ring-0 focus:ring-offset-0 accent-[#EF3445] mt-0.5 cursor-pointer"
           />
           <div className="flex-1">

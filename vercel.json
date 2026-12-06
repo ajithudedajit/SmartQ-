@@ -6,7 +6,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "backend/{data,patterns,middleware,routes,services}/**"
+      "includeFiles": "backend/{patterns,middleware,routes,services}/**"
     }
   },
   "rewrites": [
